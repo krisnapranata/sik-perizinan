@@ -24,7 +24,10 @@ class SyaratInline(admin.TabularInline):
 
 @admin.register(JenisIzin)
 class JenisIzinAdmin(AdminSistemMixin, admin.ModelAdmin):
-    list_display = ["nama", "kode", "perlu_kajian_teknis", "instansi", "sla_hari", "aktif", "urutan"]
+    list_display = [
+        "nama", "kode", "perlu_kajian_teknis", "instansi", "instansi_pertanahan", "sla_hari", "aktif",
+        "urutan",
+    ]
     list_filter = ["aktif", "perlu_kajian_teknis"]
     inlines = [SyaratInline]
 

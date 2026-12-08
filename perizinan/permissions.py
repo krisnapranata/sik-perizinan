@@ -12,9 +12,10 @@ def permohonan_terlihat(pengguna):
     """Queryset permohonan yang boleh dilihat.
 
     - Petugas DPMPTSP: semua yang sudah diajukan, plus draf yang ia buat untuk pemohon.
-    - Instansi teknis: hanya yang pernah diteruskan ke instansinya (PRD 6.3).
+    - Instansi teknis (Dinas PUPR, Kantah ATR/BPN): hanya yang pernah diteruskan ke instansinya.
     - Pemohon: miliknya sendiri.
-    - Pimpinan dan Admin Sistem: tidak melihat data rinci; cukup laporan agregat.
+    - Pimpinan (Kepala Dinas): yang menunggu validasi akhir dan yang pernah ia putuskan.
+    - Admin Sistem: tidak melihat data rinci; cukup laporan agregat.
     """
     semua = Permohonan.objects.select_related("pemohon", "jenis_izin", "kecamatan")
     if pengguna.peran == Peran.PETUGAS:
@@ -26,6 +27,8 @@ def permohonan_terlihat(pengguna):
         ).distinct()
     if pengguna.peran == Peran.PEMOHON:
         return semua.filter(pemohon__user=pengguna)
+    if pengguna.peran == Peran.PIMPINAN:
+        return semua.filter(Q(status=S.DISETUJUI) | Q(riwayat__verifikator=pengguna)).distinct()
     return semua.none()
 
 
@@ -42,8 +45,13 @@ def bisa_perbaiki(pengguna, permohonan):
 
 
 def bisa_verifikasi(pengguna, permohonan):
-    """Petugas: verifikasi administrasi (Diajukan) dan penerbitan (Disetujui)."""
-    return pengguna.peran == Peran.PETUGAS and permohonan.status in (S.DIAJUKAN, S.DISETUJUI)
+    """Petugas DPMPTSP: verifikasi kelengkapan administrasi (langkah 3-5)."""
+    return pengguna.peran == Peran.PETUGAS and permohonan.status == S.DIAJUKAN
+
+
+def bisa_validasi(pengguna, permohonan):
+    """Kepala Dinas DPMPTSP: validasi akhir dan TTE setelah hasil PTP diterima (langkah 9)."""
+    return pengguna.peran == Peran.PIMPINAN and permohonan.status == S.DISETUJUI
 
 
 def bisa_cek_dokumen(pengguna, permohonan):
@@ -51,11 +59,11 @@ def bisa_cek_dokumen(pengguna, permohonan):
 
 
 def bisa_nilai(pengguna, permohonan):
-    """IZ-05: hanya instansi yang dituju, selama permohonan dalam penilaian teknis."""
+    """Hanya instansi yang sedang dituju: Dinas PUPR (tata ruang) lalu Kantah ATR/BPN (PTP)."""
     return (
         pengguna.peran == Peran.INSTANSI
         and pengguna.instansi_id is not None
-        and permohonan.status == S.PENILAIAN_TEKNIS
+        and permohonan.status in (S.PENILAIAN_TEKNIS, S.KAJIAN_PERTANAHAN)
         and permohonan.instansi_penilai_id == pengguna.instansi_id
     )
 
@@ -65,4 +73,4 @@ def bisa_lihat_laporan(pengguna):
 
 
 def bisa_ganti_dokumen_izin(pengguna, permohonan):
-    return pengguna.peran == Peran.PETUGAS and permohonan.status == S.TERBIT
+    return pengguna.peran in (Peran.PETUGAS, Peran.PIMPINAN) and permohonan.status == S.TERBIT

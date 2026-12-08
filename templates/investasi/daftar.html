@@ -8,7 +8,7 @@
   <div><label for="f-sektor">Sektor</label><select id="f-sektor" name="sektor"><option value="">Semua</option>{% for k, l in pilihan.sektor %}<option value="{{ k }}" {% if aktif.sektor == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
   <div><label for="f-kec">Kecamatan</label><select id="f-kec" name="kecamatan"><option value="">Semua</option>{% for k in pilihan.kecamatan %}<option value="{{ k.pk }}" {% if aktif.kecamatan == k.pk|stringformat:"s" %}selected{% endif %}>{{ k.nama }}</option>{% endfor %}</select></div>
   <div><label for="f-tingkat">Tingkat kesiapan</label><select id="f-tingkat" name="tingkat"><option value="">Semua</option>{% for k, l in pilihan.tingkat %}<option value="{{ k }}" {% if aktif.tingkat == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
-  <div class="tombol-saring"><button class="aksen">{% include "ikon/search.svg" %}Terapkan</button>{% if aktif %}<a class="tombol garis" href="{% url 'investasi:daftar' %}">Reset</a>{% endif %}</div>
+  <div class="tombol-saring"><button class="aksen">{% include "ikon/search.svg" %}Terapkan</button>{% if aktif %}<a class="tombol garis" href="{% url 'investasi:daftar' %}">{% include "ikon/rotate-ccw.svg" %}Reset</a>{% endif %}</div>
 </form>
 </section>
 
@@ -34,13 +34,13 @@
   <p class="redup kecil" style="margin:4px 0 0">Kec. {{ p.kecamatan.nama }}{% if p.lokasi %} · {{ p.lokasi }}{% endif %}</p></div></div>
   <p class="kecil" style="margin:8px 0">{{ p.deskripsi|truncatewords:30 }}</p>
   <div class="deret kecil">
-    {% if p.estimasi_investasi %}<span>Estimasi {{ p.estimasi_investasi|rupiah_ringkas }}</span>{% endif %}
-    {% if p.luas_lahan_ha %}<span>{{ p.luas_lahan_ha|floatformat:"-2" }} ha</span>{% endif %}
-    {% if p.ada_koordinat %}<button type="button" class="tombol garis kecil" data-tampil-peta="{{ p.pk }}">Lihat di peta</button>{% endif %}
-    <a class="tombol garis kecil" href="{% url 'investasi:detail' p.pk %}">Profil lengkap</a>
+    {% if p.estimasi_investasi %}<span class="ikon-teks">{% include "ikon/banknote.svg" %}Estimasi {{ p.estimasi_investasi|rupiah_ringkas }}</span>{% endif %}
+    {% if p.luas_lahan_ha %}<span class="ikon-teks">{% include "ikon/land-plot.svg" %}{{ p.luas_lahan_ha|floatformat:"-2" }} ha</span>{% endif %}
+    {% if p.ada_koordinat %}<button type="button" class="tombol garis kecil" data-tampil-peta="{{ p.pk }}">{% include "ikon/map-pin.svg" %}Lihat di peta</button>{% endif %}
+    <a class="tombol garis kecil" href="{% url 'investasi:detail' p.pk %}">{% include "ikon/info.svg" %}Profil lengkap</a>
   </div>
 </article>
-{% empty %}<div class="kartu kosong"><p>Belum ada potensi investasi yang dipublikasikan{% if aktif %} untuk filter ini{% endif %}.</p></div>
+{% empty %}<div class="kartu kosong">{% include "ikon/map.svg" %}<p>Belum ada potensi investasi yang dipublikasikan{% if aktif %} untuk filter ini{% endif %}.</p></div>
 {% endfor %}
 </div>
 </div>

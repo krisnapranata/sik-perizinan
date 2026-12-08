@@ -2,7 +2,7 @@ from django import forms
 
 from akun.models import Instansi
 from core.validators import validasi_berkas
-from perizinan.models import HasilPenilaian, JenisIzin, Permohonan
+from perizinan.models import HasilPenilaian, JenisIzin, Permohonan, TahapPenilaian
 
 
 class PermohonanBaruForm(forms.Form):
@@ -44,18 +44,65 @@ class TeruskanForm(forms.Form):
     )
 
 
+H = HasilPenilaian
+PILIHAN_HASIL = {
+    TahapPenilaian.TATA_RUANG: [
+        (H.MEMENUHI, "Sesuai tata ruang (RTRW): kirim surat permohonan PTP ke Kantah ATR/BPN"),
+        (H.REVISI, "Perlu revisi rencana lokasi: kembalikan ke pemohon"),
+        (H.TIDAK_MEMENUHI, "Tidak sesuai tata ruang: tolak permohonan"),
+    ],
+    TahapPenilaian.PERTANAHAN: [
+        (H.MEMENUHI, "PTP: dapat dipertimbangkan"),
+        (H.TIDAK_MEMENUHI, "PTP: tidak dapat dipertimbangkan"),
+    ],
+}
+LABEL_BERKAS = {
+    TahapPenilaian.TATA_RUANG: "Surat permohonan PTP / berita acara kajian (opsional, PDF/JPG)",
+    TahapPenilaian.PERTANAHAN: "Dokumen hasil PTP (opsional, PDF/JPG)",
+}
+
+
 class PenilaianForm(forms.Form):
+    """Kajian teknis Dinas PUPR (tata ruang) atau Kantah ATR/BPN (PTP)."""
+
     hasil = forms.ChoiceField(choices=HasilPenilaian.choices, label="Hasil penilaian",
                               widget=forms.RadioSelect)
+    instansi_lanjut = forms.ModelChoiceField(
+        Instansi.objects.filter(aktif=True),
+        label="Kantah ATR/BPN tujuan PTP",
+        required=False,
+        help_text="Dipakai bila lokasi sesuai tata ruang.",
+    )
     rekomendasi = forms.CharField(label="Rekomendasi / alasan", widget=forms.Textarea(attrs={"rows": 3}))
     berkas = forms.FileField(
         label="Berkas rekomendasi (opsional, PDF/JPG)", required=False, validators=[validasi_berkas]
     )
 
+    def __init__(self, *args, tahap=TahapPenilaian.TATA_RUANG, permohonan=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["hasil"].choices = PILIHAN_HASIL[tahap]
+        self.fields["berkas"].label = LABEL_BERKAS[tahap]
+        if tahap == TahapPenilaian.TATA_RUANG:
+            self.fields["rekomendasi"].label = "Hasil kajian tata ruang / alasan"
+            if permohonan is not None:
+                self.fields["instansi_lanjut"].initial = permohonan.jenis_izin.instansi_pertanahan_id
+                self.fields["instansi_lanjut"].queryset = Instansi.objects.filter(aktif=True).exclude(
+                    pk=permohonan.instansi_penilai_id
+                )
+        else:
+            del self.fields["instansi_lanjut"]
+            self.fields["rekomendasi"].label = "Hasil Pertimbangan Teknis Pertanahan"
+
 
 class TerbitForm(forms.Form):
+    """Validasi akhir dan TTE Kepala Dinas."""
+
+    setuju = forms.BooleanField(
+        label="Saya telah memeriksa hasil verifikasi dan kajian teknis, dan menandatangani izin ini "
+        "secara elektronik.",
+    )
     berkas_ttd = forms.FileField(
-        label="Dokumen bertanda tangan (opsional)",
+        label="Dokumen bertanda tangan dari aplikasi TTE lain (opsional)",
         required=False,
         validators=[validasi_berkas],
         help_text="Kosongkan untuk memakai dokumen ber-QR yang dibuat sistem.",

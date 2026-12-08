@@ -36,23 +36,27 @@ S = StatusPermohonan
 
 HASIL_AKSI = {
     Aksi.KIRIM: ("sah", "Diajukan"),
-    Aksi.TERUSKAN: ("sah", "Lengkap, diteruskan ke instansi teknis"),
-    Aksi.SETUJUI: ("sah", "Lengkap, disetujui"),
-    Aksi.MINTA_PERBAIKAN: ("coret", "Perlu perbaikan"),
+    Aksi.TERUSKAN: ("sah", "Lengkap, diteruskan ke Dinas PUPR"),
+    Aksi.SETUJUI: ("sah", "Lengkap"),
+    Aksi.MINTA_PERBAIKAN: ("coret", "Dikembalikan untuk perbaikan"),
     Aksi.TOLAK: ("coret", "Ditolak"),
+    Aksi.SESUAI_TATA_RUANG: ("sah", "Sesuai tata ruang, PTP diminta"),
+    Aksi.REVISI_LOKASI: ("coret", "Revisi rencana lokasi"),
+    Aksi.TOLAK_TATA_RUANG: ("coret", "Tidak sesuai tata ruang"),
+    Aksi.HASIL_PTP: ("sah", "Hasil PTP disampaikan ke DPMPTSP"),
     Aksi.MEMENUHI: ("sah", "Memenuhi"),
     Aksi.TIDAK_MEMENUHI: ("coret", "Tidak memenuhi"),
-    Aksi.TERBIT: ("sah", "Izin terbit"),
+    Aksi.TERBIT: ("sah", "Divalidasi dan ditandatangani (TTE)"),
 }
 
 
 def tahapan(permohonan, riwayat):
-    """Langkah alur PRD 6.4 untuk putaran pengajuan terakhir."""
+    """Langkah alur proses perizinan (alur-proses-perizinan.md) untuk putaran pengajuan terakhir."""
     kiriman = [i for i, r in enumerate(riwayat) if r.aksi == Aksi.KIRIM]
     putaran = riwayat[kiriman[-1]:] if kiriman else []
 
-    def keputusan(*aksi):
-        cocok = [r for r in putaran if r.aksi in aksi]
+    def keputusan(dari, *aksi):
+        cocok = [r for r in putaran if r.dari_status == dari and r.aksi in aksi]
         return cocok[-1] if cocok else None
 
     def langkah(nama, entri, aktif, menunggu="Sedang diproses"):
@@ -65,27 +69,38 @@ def tahapan(permohonan, riwayat):
 
     if not putaran:
         return []
+    di_instansi = f"Di {permohonan.instansi_penilai}" if permohonan.instansi_penilai else ""
     baris = [
-        langkah("Diajukan", putaran[0], False),
+        langkah("Pengajuan pemohon", putaran[0], False),
         langkah(
-            "Verifikasi administrasi",
-            keputusan(Aksi.TERUSKAN, Aksi.SETUJUI, Aksi.MINTA_PERBAIKAN, Aksi.TOLAK),
+            "Verifikasi administrasi DPMPTSP",
+            keputusan(S.DIAJUKAN, Aksi.TERUSKAN, Aksi.SETUJUI, Aksi.MINTA_PERBAIKAN, Aksi.TOLAK),
             permohonan.status == S.DIAJUKAN,
         ),
     ]
-    if permohonan.jenis_izin.perlu_kajian_teknis or keputusan(Aksi.TERUSKAN):
-        baris.append(
+    if permohonan.jenis_izin.perlu_kajian_teknis or keputusan(S.DIAJUKAN, Aksi.TERUSKAN):
+        baris += [
             langkah(
-                "Penilaian teknis",
-                keputusan(Aksi.MEMENUHI, Aksi.TIDAK_MEMENUHI),
+                "Verifikasi tata ruang Dinas PUPR",
+                keputusan(S.PENILAIAN_TEKNIS, Aksi.SESUAI_TATA_RUANG, Aksi.REVISI_LOKASI,
+                          Aksi.TOLAK_TATA_RUANG, Aksi.MEMENUHI, Aksi.TIDAK_MEMENUHI),
                 permohonan.status == S.PENILAIAN_TEKNIS,
-                menunggu=f"Di {permohonan.instansi_penilai}" if permohonan.instansi_penilai else "",
-            )
-        )
+                menunggu=di_instansi,
+            ),
+            langkah(
+                "Pertimbangan teknis pertanahan ATR/BPN",
+                keputusan(S.KAJIAN_PERTANAHAN, Aksi.HASIL_PTP),
+                permohonan.status == S.KAJIAN_PERTANAHAN,
+                menunggu=di_instansi,
+            ),
+        ]
     baris.append(
-        langkah("Penerbitan izin", keputusan(Aksi.TERBIT), permohonan.status == S.DISETUJUI,
-                menunggu="Disetujui, izin sedang diterbitkan")
+        langkah("Validasi akhir dan TTE Kepala Dinas", keputusan(S.DISETUJUI, Aksi.TERBIT, Aksi.TOLAK),
+                permohonan.status == S.DISETUJUI, menunggu="Menunggu validasi dan tanda tangan")
     )
+    terbit = permohonan.status == S.TERBIT
+    baris.append({"tahap": "Unduh Surat Izin Non-Berusaha", "kondisi": "sah" if terbit else "",
+                  "hasil": "Siap diunduh pemohon" if terbit else "", "petugas": "", "waktu": None})
     return baris
 
 
@@ -131,7 +146,7 @@ def katalog(request):
 
 
 def katalog_detail(request, pk):
-    jenis = get_object_or_404(JenisIzin.objects.select_related("instansi"), pk=pk, aktif=True)
+    jenis = get_object_or_404(JenisIzin.objects.select_related("instansi", "instansi_pertanahan"), pk=pk, aktif=True)
     return render(
         request,
         "perizinan/katalog_detail.html",
@@ -231,6 +246,8 @@ def detail(request, nomor):
     baris_syarat = [(s, dokumen.get(s.pk)) for s in permohonan.syarat_berlaku()]
     bisa_perbaiki = izin.bisa_perbaiki(pengguna, permohonan)
     bisa_verifikasi = izin.bisa_verifikasi(pengguna, permohonan)
+    bisa_validasi = izin.bisa_validasi(pengguna, permohonan)
+    tahap_nilai = services.tahap_penilaian(permohonan)
     riwayat = list(permohonan.riwayat.select_related("verifikator"))
     konteks = {
         "p": permohonan,
@@ -244,10 +261,11 @@ def detail(request, nomor):
         "bisa_ganti_izin": izin.bisa_ganti_dokumen_izin(pengguna, permohonan),
         "kekurangan": services.kekurangan(permohonan) if bisa_perbaiki else [],
         "aksi": services.aksi_tersedia(permohonan) if bisa_verifikasi else [],
-        "bisa_terbit": bisa_verifikasi and permohonan.status == S.DISETUJUI,
+        "bisa_validasi": bisa_validasi,
+        "tahap_nilai": tahap_nilai,
         "form_formulir": FormulirForm(instance=permohonan) if bisa_perbaiki else None,
         "form_teruskan": TeruskanForm(initial={"instansi": permohonan.jenis_izin.instansi_id}),
-        "form_nilai": PenilaianForm(),
+        "form_nilai": PenilaianForm(tahap=tahap_nilai, permohonan=permohonan) if tahap_nilai else None,
         "form_terbit": TerbitForm(),
         "form_ganti_izin": GantiDokumenIzinForm(),
         "izin_terbit": getattr(permohonan, "izin_terbit", None),
@@ -360,7 +378,11 @@ def cek(request, nomor, dokumen_id):
 @require_POST
 def nilai(request, nomor):
     permohonan = _ambil(request, nomor)
-    form = PenilaianForm(request.POST, request.FILES)
+    tahap = services.tahap_penilaian(permohonan)
+    if tahap is None:
+        messages.error(request, "Permohonan tidak sedang dalam kajian teknis.")
+        return _kembali(permohonan)
+    form = PenilaianForm(request.POST, request.FILES, tahap=tahap, permohonan=permohonan)
     if form.is_valid():
         try:
             services.nilai(
@@ -369,6 +391,7 @@ def nilai(request, nomor):
                 form.cleaned_data["hasil"],
                 form.cleaned_data["rekomendasi"],
                 form.cleaned_data["berkas"],
+                instansi_lanjut=form.cleaned_data.get("instansi_lanjut"),
             )
             messages.success(request, "Hasil penilaian tersimpan.")
         except services.TransisiTidakValid as galat:
@@ -386,7 +409,7 @@ def terbit(request, nomor):
     if form.is_valid():
         try:
             services.terbitkan(permohonan, request.user, form.cleaned_data["berkas_ttd"])
-            messages.success(request, "Izin terbit. Nomor izin dibuat otomatis.")
+            messages.success(request, "Izin divalidasi, ditandatangani, dan terbit. Nomor izin dibuat otomatis.")
         except services.TransisiTidakValid as galat:
             messages.error(request, str(galat))
     else:

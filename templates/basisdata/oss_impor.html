@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block judul %}Impor data OSS-RBA{% endblock %}
 {% block isi %}
 <div class="kepala"><div><h1>Impor data OSS-RBA</h1><p>Unggah file ekspor dari OSS. Proyek yang sudah ada (Id Proyek sama) diperbarui, bukan digandakan.</p></div>
-<a class="tombol garis" href="{% url 'basisdata:oss_daftar' %}">Kembali ke daftar</a></div>
+<a class="tombol garis" href="{% url 'basisdata:oss_daftar' %}">{% include "ikon/arrow-left.svg" %}Kembali ke daftar</a></div>
 <div class="kisi kisi-detail">
 <section class="kartu"><div class="kartu-kepala"><h2>Unggah file</h2></div>
 <form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_div }}<button class="aksen">{% include "ikon/upload.svg" %}Impor</button></form>

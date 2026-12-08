@@ -33,7 +33,7 @@ PASSWORD_PENGEMBANGAN = "demo123"
 
 PETUGAS = [
     ("petugas@sik.test", "Baiq Nurul Aini", Peran.PETUGAS, "Front Office dan Verifikasi"),
-    ("pimpinan@sik.test", "H. Muhammad Zaini", Peran.PIMPINAN, "Kepala Dinas"),
+    ("pimpinan@sik.test", "H. Muhammad Zaini", Peran.PIMPINAN, "Kepala DPMPTSP"),
     ("admin@sik.test", "Admin Sistem", Peran.ADMIN, "Pengelola Sistem"),
 ]
 
@@ -118,6 +118,9 @@ class Command(BaseCommand):
             jenis = JenisIzin.objects.get(kode="KKPR-NB")
             self._akun("pupr@sik.test", "Lalu Ahmad Fauzi", peran=Peran.INSTANSI,
                        instansi=jenis.instansi or Instansi.objects.first())
+            self._akun("atrbpn@sik.test", "Baiq Sri Wahyuni", peran=Peran.INSTANSI,
+                       unit_kerja="Kantah ATR/BPN Kab. Lombok Timur",
+                       instansi=jenis.instansi_pertanahan or Instansi.objects.get(singkatan="ATR/BPN"))
 
             user = self._akun("pemohon@sik.test", "Baiq Rinjani", peran=Peran.PEMOHON)
             pemohon, _ = Pemohon.objects.get_or_create(

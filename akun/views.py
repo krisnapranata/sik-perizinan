@@ -143,7 +143,7 @@ class ResetPassword(auth_views.PasswordResetView):
     email_template_name = "akun/email_reset.txt"
     subject_template_name = "akun/email_reset_subjek.txt"
     success_url = reverse_lazy("akun:masuk")
-    extra_context = {"judul": "Lupa password", "tombol": "Kirim tautan"}
+    extra_context = {"judul": "Lupa password", "tombol": "Kirim tautan", "ikon_tombol": "mail"}
 
     def form_valid(self, form):
         messages.info(self.request, "Bila email terdaftar, tautan reset telah dikirim.")
@@ -153,7 +153,7 @@ class ResetPassword(auth_views.PasswordResetView):
 class ResetKonfirmasi(auth_views.PasswordResetConfirmView):
     template_name = "akun/form_sederhana.html"
     success_url = reverse_lazy("akun:masuk")
-    extra_context = {"judul": "Buat password baru", "tombol": "Simpan"}
+    extra_context = {"judul": "Buat password baru", "tombol": "Simpan", "ikon_tombol": "save"}
 
     def form_valid(self, form):
         form.user.wajib_ganti_password = False
@@ -179,5 +179,5 @@ def ganti_password(request):
     return render(
         request,
         "akun/form_sederhana.html",
-        {"form": form, "judul": "Ganti password", "tombol": "Simpan password baru"},
+        {"form": form, "judul": "Ganti password", "tombol": "Simpan password baru", "ikon_tombol": "key-round"},
     )

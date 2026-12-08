@@ -14,7 +14,7 @@ class Peran(models.TextChoices):
     PEMOHON = "pemohon", "Pemohon"
     PETUGAS = "petugas", "Petugas DPMPTSP"
     INSTANSI = "instansi", "Instansi Teknis"
-    PIMPINAN = "pimpinan", "Pimpinan"
+    PIMPINAN = "pimpinan", "Pimpinan / Kepala Dinas"
     ADMIN = "admin", "Admin Sistem"
 
 
@@ -114,8 +114,13 @@ class User(AbstractUser):
 
     @property
     def pemeriksa(self):
-        """Pengguna yang punya antrean permohonan: petugas dan instansi teknis."""
-        return self.peran in (Peran.PETUGAS, Peran.INSTANSI)
+        """Pengguna yang punya antrean permohonan: petugas, instansi teknis, dan Kepala Dinas
+        (validasi akhir dan TTE)."""
+        return self.peran in (Peran.PETUGAS, Peran.INSTANSI, Peran.PIMPINAN)
+
+    @property
+    def pimpinan(self):
+        return self.peran == Peran.PIMPINAN
 
 
 class TipePemohon(models.TextChoices):

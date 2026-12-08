@@ -8,10 +8,12 @@ from django.utils import timezone
 
 from perizinan.models import Aksi, Permohonan, RiwayatVerifikasi, StatusPermohonan
 
-AKSI_PETUGAS = {
-    Aksi.TERUSKAN, Aksi.SETUJUI, Aksi.MEMENUHI, Aksi.MINTA_PERBAIKAN, Aksi.TOLAK,
-    Aksi.TIDAK_MEMENUHI, Aksi.TERBIT,
+AKSI_MAJU = {
+    Aksi.TERUSKAN, Aksi.SETUJUI, Aksi.MEMENUHI, Aksi.SESUAI_TATA_RUANG, Aksi.HASIL_PTP,
 }
+AKSI_KEMBALIKAN = {Aksi.MINTA_PERBAIKAN, Aksi.REVISI_LOKASI}
+AKSI_TOLAK = {Aksi.TOLAK, Aksi.TIDAK_MEMENUHI, Aksi.TOLAK_TATA_RUANG}
+AKSI_PETUGAS = AKSI_MAJU | AKSI_KEMBALIKAN | AKSI_TOLAK | {Aksi.TERBIT}
 
 
 def rentang_bulan(tahun, bulan):
@@ -48,9 +50,9 @@ def ringkasan(tahun, bulan):
     baris_verifikator = [
         {
             "nama": nama,
-            "teruskan": n[Aksi.TERUSKAN] + n[Aksi.SETUJUI] + n[Aksi.MEMENUHI],
-            "kembalikan": n[Aksi.MINTA_PERBAIKAN],
-            "tolak": n[Aksi.TOLAK] + n[Aksi.TIDAK_MEMENUHI],
+            "teruskan": sum(n[a] for a in AKSI_MAJU),
+            "kembalikan": sum(n[a] for a in AKSI_KEMBALIKAN),
+            "tolak": sum(n[a] for a in AKSI_TOLAK),
             "terbit": n[Aksi.TERBIT],
             "total": sum(n.values()),
         }
@@ -99,6 +101,7 @@ def _lama_tahap(riwayat, label_status):
     urutan = [
         StatusPermohonan.DIAJUKAN,
         StatusPermohonan.PENILAIAN_TEKNIS,
+        StatusPermohonan.KAJIAN_PERTANAHAN,
         StatusPermohonan.DISETUJUI,
     ]
     return [

@@ -23,8 +23,11 @@ class StatusPermohonan(models.TextChoices):
     DRAF = "draf", "Draf"
     DIAJUKAN = "diajukan", "Diajukan"
     PERLU_PERBAIKAN = "perlu_perbaikan", "Perlu perbaikan"
-    PENILAIAN_TEKNIS = "penilaian_teknis", "Penilaian teknis"
-    DISETUJUI = "disetujui", "Disetujui"
+    # Nilai lama dipertahankan agar data dan riwayat yang ada tetap berlaku; labelnya mengikuti
+    # alur proses perizinan terbaru (alur-proses-perizinan.md).
+    PENILAIAN_TEKNIS = "penilaian_teknis", "Verifikasi tata ruang"
+    KAJIAN_PERTANAHAN = "kajian_pertanahan", "Pertimbangan teknis pertanahan"
+    DISETUJUI = "disetujui", "Validasi akhir"
     DITOLAK = "ditolak", "Ditolak"
     TERBIT = "terbit", "Terbit"
 
@@ -32,12 +35,20 @@ class StatusPermohonan(models.TextChoices):
 class Aksi(models.TextChoices):
     KIRIM = "kirim", "Kirim"
     MINTA_PERBAIKAN = "minta_perbaikan", "Minta perbaikan"
-    TERUSKAN = "teruskan", "Teruskan ke instansi teknis"
-    SETUJUI = "setujui", "Setujui"
+    TERUSKAN = "teruskan", "Lengkap, teruskan ke Dinas PUPR"
+    SETUJUI = "setujui", "Lengkap, teruskan ke Kepala Dinas"
     TOLAK = "tolak", "Tolak"
+    # Dinas PUPR: verifikasi kesesuaian tata ruang (RTRW).
+    SESUAI_TATA_RUANG = "sesuai_tata_ruang", "Sesuai tata ruang, minta PTP ke ATR/BPN"
+    REVISI_LOKASI = "revisi_lokasi", "Minta revisi rencana lokasi"
+    TOLAK_TATA_RUANG = "tolak_tata_ruang", "Tidak sesuai tata ruang"
+    # Kantah ATR/BPN: Pertimbangan Teknis Pertanahan.
+    HASIL_PTP = "hasil_ptp", "Sampaikan hasil PTP ke DPMPTSP"
+    # Kepala Dinas DPMPTSP: validasi akhir dan tanda tangan elektronik.
+    TERBIT = "terbit", "Validasi dan TTE, izin terbit"
+    # Alur sebelumnya (satu penilaian instansi); tetap ada agar riwayat lama terbaca.
     MEMENUHI = "memenuhi", "Rekomendasi: memenuhi"
     TIDAK_MEMENUHI = "tidak_memenuhi", "Rekomendasi: tidak memenuhi"
-    TERBIT = "terbit", "Terbitkan izin"
 
 
 # Riwayat tidak pernah diubah (jejak audit). Nilai dari alur lama (sebelum PRD PANDU LOTIM)
@@ -95,6 +106,16 @@ class JenisIzin(models.Model):
         blank=True,
         on_delete=models.PROTECT,
         related_name="jenis_izin",
+    )
+    instansi_pertanahan = models.ForeignKey(
+        Instansi,
+        verbose_name="kantor pertanahan (PTP) bawaan",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="jenis_izin_ptp",
+        help_text="Kantah ATR/BPN tujuan Pertimbangan Teknis Pertanahan setelah Dinas PUPR "
+        "menyatakan lokasi sesuai tata ruang.",
     )
     sla_hari = models.PositiveSmallIntegerField(
         "batas waktu layanan (hari)",
@@ -298,6 +319,12 @@ class RiwayatVerifikasi(CatatanTetap):
 class HasilPenilaian(models.TextChoices):
     MEMENUHI = "memenuhi", "Memenuhi"
     TIDAK_MEMENUHI = "tidak_memenuhi", "Tidak memenuhi"
+    REVISI = "revisi", "Perlu revisi rencana lokasi"
+
+
+class TahapPenilaian(models.TextChoices):
+    TATA_RUANG = "tata_ruang", "Verifikasi tata ruang (RTRW)"
+    PERTANAHAN = "pertanahan", "Pertimbangan Teknis Pertanahan (PTP)"
 
 
 def lokasi_rekomendasi(penilaian, nama_berkas):
@@ -315,6 +342,9 @@ class PenilaianTeknis(CatatanTetap):
     )
     penilai = models.ForeignKey(
         settings.AUTH_USER_MODEL, verbose_name="penilai", on_delete=models.PROTECT, related_name="+"
+    )
+    tahap = models.CharField(
+        "tahap", max_length=12, choices=TahapPenilaian, default=TahapPenilaian.TATA_RUANG
     )
     hasil = models.CharField("hasil", max_length=16, choices=HasilPenilaian)
     rekomendasi = models.TextField("rekomendasi / alasan")
@@ -360,6 +390,14 @@ class IzinTerbit(models.Model):
     kode_verifikasi = models.CharField(
         "kode verifikasi", max_length=40, unique=True, default=kode_verifikasi_baru, editable=False
     )
+    ditandatangani_oleh = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name="divalidasi dan ditandatangani oleh",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+    )
 
     class Meta:
         verbose_name = "izin terbit"
@@ -389,8 +427,9 @@ class PenomoranIzin(models.Model):
 class KodeEmail(models.TextChoices):
     DITERIMA = "diterima", "Permohonan diterima"
     PERLU_PERBAIKAN = "perlu_perbaikan", "Perlu perbaikan"
-    PENILAIAN_TEKNIS = "penilaian_teknis", "Diteruskan ke instansi teknis"
-    DISETUJUI = "disetujui", "Permohonan disetujui"
+    PENILAIAN_TEKNIS = "penilaian_teknis", "Diteruskan ke Dinas PUPR"
+    PERTANAHAN = "pertanahan", "Diteruskan ke Kantah ATR/BPN"
+    DISETUJUI = "disetujui", "Menunggu validasi Kepala Dinas"
     DITOLAK = "ditolak", "Permohonan ditolak"
     TERBIT = "terbit", "Izin terbit"
 

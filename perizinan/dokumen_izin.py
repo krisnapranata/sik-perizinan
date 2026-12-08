@@ -1,7 +1,9 @@
 """Dokumen izin PDF dengan kode QR untuk cek keaslian (PRD IZ-09).
 
-Tanda tangan elektronik BSrE tidak termasuk ruang lingkup (PRD bagian 4). Dokumen ini memuat
-ruang tanda tangan; petugas boleh mengunggah pindaian yang sudah ditandatangani.
+Langkah 9 alur: Kepala Dinas memvalidasi dan menandatangani secara elektronik di aplikasi. Nama dan
+NIP penandatangan dicetak bersama kode QR verifikasi; keasliannya diperiksa lewat halaman verifikasi.
+Sertifikat elektronik BSrE belum terhubung: dokumen bertanda tangan dari aplikasi TTE lain boleh
+diunggah untuk menggantikan dokumen buatan sistem.
 """
 
 from io import BytesIO
@@ -48,6 +50,19 @@ def _luas(n):
     return f"{teks} m²"
 
 
+def _blok_ttd(izin, isi_gaya, gaya):
+    penanda = izin.ditandatangani_oleh
+    if penanda is None:
+        return [Spacer(1, 22 * mm), Paragraph("(.........................................)", isi_gaya)]
+    nip = f"<br/>NIP. {escape(penanda.nip)}" if penanda.nip else ""
+    return [
+        Spacer(1, 3 * mm),
+        Paragraph("<i>Ditandatangani secara elektronik</i>", gaya["kecil"]),
+        Spacer(1, 3 * mm),
+        Paragraph(f"<b><u>{escape(penanda.nama)}</u></b>{nip}", isi_gaya),
+    ]
+
+
 def buat_pdf(izin):
     p = izin.permohonan
     pemohon = p.pemohon
@@ -83,8 +98,7 @@ def buat_pdf(izin):
             [Paragraph(f"Ditetapkan di Selong<br/>pada tanggal {escape(tanggal)}", isi_gaya),
              Spacer(1, 4 * mm),
              Paragraph(escape(settings.PEJABAT_IZIN), isi_gaya),
-             Spacer(1, 22 * mm),
-             Paragraph("(.........................................)", isi_gaya)],
+             *_blok_ttd(izin, isi_gaya, gaya)],
         ]],
         colWidths=[60 * mm, 110 * mm],
     )

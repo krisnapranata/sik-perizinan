@@ -3,7 +3,7 @@
 <div class="kepala">
   <div><h1>{{ p.nama_proyek|default:p.pelaku.nama }}</h1>
   <div class="deret" style="margin-top:10px"><span class="chip kode">{{ p.id_proyek }}</span>{% if p.jenis_proyek %}<span class="chip">Proyek {{ p.jenis_proyek }}</span>{% endif %}<span class="lencana {{ p.status_izin }}">{{ p.get_status_izin_display }}</span></div></div>
-  <a class="tombol garis" href="{% url 'basisdata:oss_daftar' %}">Kembali ke daftar</a>
+  <a class="tombol garis" href="{% url 'basisdata:oss_daftar' %}">{% include "ikon/arrow-left.svg" %}Kembali ke daftar</a>
 </div>
 
 <div class="kisi kisi-detail">
@@ -40,7 +40,7 @@
   </dl></section>
 
   {% if bisa_kelola %}<section class="kartu"><div class="kartu-kepala"><div><h2>Status izin</h2><p>Tidak ada di ekspor OSS; diisi petugas.</p></div></div>
-  <form method="post">{% csrf_token %}{{ form.as_div }}<button class="aksen" style="width:100%">Simpan status</button></form></section>{% endif %}
+  <form method="post">{% csrf_token %}{{ form.as_div }}<button class="aksen" style="width:100%">{% include "ikon/save.svg" %}Simpan status</button></form></section>{% endif %}
 
   <section class="kartu"><div class="kartu-kepala"><h2>Riwayat perubahan</h2></div>
   {% for r in riwayat %}<p class="kecil" style="margin:0 0 10px"><b>{{ r.pengguna.nama|default:"Sistem" }}</b> · <span class="redup">{{ r.waktu|date:"j M Y, H.i" }}</span><br>{{ r.keterangan|default:r.aksi }}</p>{% empty %}<p class="redup kecil">Belum ada perubahan oleh petugas.</p>{% endfor %}</section>

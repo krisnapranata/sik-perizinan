@@ -39,14 +39,15 @@
 </section>
 
 <section class="kartu" id="peran"><h2>Peran pengguna dan akun demo</h2>
-<p>Ada lima peran. Setiap peran hanya melihat menu dan data yang menjadi tugasnya. Akun demo di bawah hanya ada di komputer presentasi; di server produksi akun dibuat oleh Admin Sistem.</p>
+<p>Ada lima peran; instansi teknis dipakai dua instansi (Dinas PUPR dan Kantah ATR/BPN). Setiap peran hanya melihat menu dan data yang menjadi tugasnya. Akun demo di bawah hanya ada di komputer presentasi; di server produksi akun dibuat oleh Admin Sistem.</p>
 <div class="gulir"><table class="tabel">
 <thead><tr><th>Peran</th><th>Tugas utama</th><th>Akun demo</th><th>Password</th></tr></thead>
 <tbody>
 <tr><td>Pemohon</td><td>Mendaftar, mengajukan izin, mengunggah syarat, memantau status, mengunduh izin</td><td class="kode">pemohon@sik.test</td><td class="kode">demo123</td></tr>
-<tr><td>Petugas DPMPTSP</td><td>Front office dan verifikasi dokumen, meneruskan ke instansi teknis, menerbitkan izin, layanan berbantuan, mengelola database perizinan</td><td class="kode">petugas@sik.test</td><td class="kode">demo123</td></tr>
-<tr><td>Instansi Teknis (contoh: Dinas PUPR)</td><td>Menilai permohonan yang diteruskan dan memberi rekomendasi</td><td class="kode">pupr@sik.test</td><td class="kode">demo123</td></tr>
-<tr><td>Pimpinan</td><td>Melihat dashboard, statistik, dan laporan layanan</td><td class="kode">pimpinan@sik.test</td><td class="kode">demo123</td></tr>
+<tr><td>Petugas DPMPTSP</td><td>Front office dan verifikasi kelengkapan dokumen, meneruskan ke Dinas PUPR, layanan berbantuan, mengelola database perizinan</td><td class="kode">petugas@sik.test</td><td class="kode">demo123</td></tr>
+<tr><td>Instansi Teknis: Dinas PUPR</td><td>Verifikasi kesesuaian tata ruang (RTRW) dan mengirim surat permohonan PTP ke Kantah ATR/BPN</td><td class="kode">pupr@sik.test</td><td class="kode">demo123</td></tr>
+<tr><td>Instansi Teknis: Kantah ATR/BPN</td><td>Memproses Pertimbangan Teknis Pertanahan (PTP) dan menyampaikan hasilnya ke DPMPTSP</td><td class="kode">atrbpn@sik.test</td><td class="kode">demo123</td></tr>
+<tr><td>Pimpinan / Kepala Dinas</td><td>Validasi akhir dan tanda tangan elektronik (TTE) izin; melihat dashboard, statistik, dan laporan layanan</td><td class="kode">pimpinan@sik.test</td><td class="kode">demo123</td></tr>
 <tr><td>Admin Sistem</td><td>Mengelola akun, jenis izin, syarat, template email, konten investasi, dan log audit</td><td class="kode">admin@sik.test</td><td class="kode">demo123</td></tr>
 </tbody></table></div>
 <p>Login memakai <b>email</b>, bukan nama pengguna, di halaman <b>Masuk</b>. Untuk berganti akun saat presentasi, klik ikon keluar di pojok kiri bawah sidebar.</p>
@@ -80,50 +81,24 @@
 </section>
 
 <section class="kartu" id="alur"><h2>Alur permohonan sampai izin terbit</h2>
-<p>Setiap permohonan bergerak melalui tujuh status yang sama (PRD 6.1), dan setiap perpindahan tercatat di riwayat serta dikirim ke email pemohon (IZ-07, IZ-08).</p>
-<figure class="panduan-diagram">
-<svg viewBox="0 80 760 260" role="img" aria-label="Izin terbit setelah verifikasi petugas, dan penilaian teknis bila diperlukan" font-size="13">
-  <defs><marker id="alur-panah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-panah"/></marker></defs>
-  <g class="d-garis" fill="none" marker-end="url(#alur-panah)">
-    <path d="M172 168H212"/><path d="M360 158H400"/><path d="M548 168H588"/><path d="M316 140V100H632V140"/>
-    <path d="M306 196V272"/><path d="M266 272V196"/><path d="M360 182H380V300H400"/><path d="M474 196V272"/><path d="M662 196V272"/>
-  </g>
-  <g class="d-kotak">
-    <rect x="24" y="140" width="148" height="56" rx="8"/><rect x="212" y="140" width="148" height="56" rx="8"/>
-    <rect x="400" y="140" width="148" height="56" rx="8"/><rect x="588" y="140" width="148" height="56" rx="8"/>
-    <rect x="212" y="272" width="148" height="56" rx="8"/>
-  </g>
-  <rect class="d-tolak" x="400" y="272" width="148" height="56" rx="8"/>
-  <rect class="d-terbit" x="588" y="272" width="148" height="56" rx="8"/>
-  <g class="d-nama" text-anchor="middle" font-weight="600">
-    <text x="98" y="164">Draf</text><text x="286" y="164">Diajukan</text><text x="474" y="164">Penilaian teknis</text><text x="662" y="164">Disetujui</text>
-    <text x="286" y="296">Perlu perbaikan</text><text x="474" y="296">Ditolak</text><text x="662" y="296">Terbit</text>
-  </g>
-  <g class="d-ket" text-anchor="middle" font-size="11.5">
-    <text x="98" y="182">pemohon mengisi</text><text x="286" y="182">verifikasi petugas</text><text x="474" y="182">instansi teknis</text><text x="662" y="182">siap diterbitkan</text>
-    <text x="286" y="314">pemohon melengkapi</text><text x="474" y="314">alasan dicatat</text><text x="662" y="314">dokumen ber-QR</text>
-  </g>
-  <g class="d-ket" font-size="11.5">
-    <text x="192" y="132" text-anchor="middle">Kirim</text><text x="380" y="132" text-anchor="middle">Teruskan</text><text x="568" y="132" text-anchor="middle">Memenuhi</text>
-    <text x="474" y="92" text-anchor="middle">Setujui, bila jenis izin tanpa penilaian teknis</text>
-    <text x="258" y="238" text-anchor="end">Kirim ulang</text>
-    <text x="312" y="230">Minta</text><text x="312" y="246">perbaikan</text>
-    <text x="386" y="238">Tolak</text>
-    <text x="480" y="230">Tidak</text><text x="480" y="246">memenuhi</text>
-    <text x="668" y="238">Terbitkan</text>
-  </g>
-</svg>
-<figcaption>Alur permohonan izin nonberusaha · 7 status</figcaption>
-</figure>
-<p>Permohonan yang belum lengkap kembali ke pemohon untuk dilengkapi, lalu dikirim ulang. Jenis izin yang perlu kajian diteruskan ke instansi teknis; yang tidak, langsung disetujui petugas.</p>
+<p>Alur mengikuti <span class="kode">alur-proses-perizinan.md</span>. Setiap perpindahan tercatat di riwayat dan dikirim ke email pemohon; instansi dan Kepala Dinas yang dituju juga dikabari (IZ-07, IZ-08).</p>
+<ol class="langkah" style="grid-auto-flow:row;grid-template-columns:1fr;margin-bottom:16px">
+<li><span class="bulat">1</span><b>Pemohon mengajukan dan mengunggah berkas</b><small>Status Diajukan</small></li>
+<li><span class="bulat">2</span><b>DPMPTSP verifikasi kelengkapan administrasi</b><small>Tidak lengkap: dikembalikan ke pemohon (Perlu perbaikan) lalu dikirim ulang. Lengkap: diteruskan ke Dinas PUPR</small></li>
+<li><span class="bulat">3</span><b>Dinas PUPR verifikasi kesesuaian tata ruang (RTRW)</b><small>Status Verifikasi tata ruang. Tidak sesuai: ditolak, atau rencana lokasi direvisi pemohon. Sesuai: surat permohonan PTP ke Kantah ATR/BPN</small></li>
+<li><span class="bulat">4</span><b>Kantah ATR/BPN memproses Pertimbangan Teknis Pertanahan</b><small>Status Pertimbangan teknis pertanahan. Hasil kajian disampaikan ke DPMPTSP</small></li>
+<li><span class="bulat">5</span><b>Kepala Dinas DPMPTSP validasi akhir dan TTE</b><small>Status Validasi akhir. Ditandatangani: izin terbit dengan nomor otomatis. Bisa juga ditolak dengan alasan</small></li>
+<li><span class="bulat">6</span><b>Pemohon mengunduh Surat Izin Non-Berusaha</b><small>Status Terbit, dokumen ber-QR</small></li>
+</ol>
 <div class="gulir"><table class="tabel">
 <thead><tr><th>Langkah</th><th>Siapa</th><th>Yang dilakukan di sistem</th></tr></thead>
 <tbody>
 <tr><td>1. Mengajukan</td><td>Pemohon</td><td>Memilih jenis izin, mengisi formulir (lokasi, kecamatan, luas tanah, titik koordinat, rencana kegiatan), mengunggah syarat PDF/JPG maksimal 5 MB per berkas, lalu <b>Kirim</b>. Nomor registrasi dibuat otomatis (IZ-03)</td></tr>
-<tr><td>2. Verifikasi administrasi</td><td>Petugas DPMPTSP</td><td>Membuka permohonan dari <b>Antrean saya</b>, menandai setiap dokumen <b>Sesuai</b> atau <b>Tidak sesuai</b> dengan catatan, lalu memilih <b>Minta perbaikan</b>, <b>Teruskan ke instansi teknis</b>, <b>Setujui</b>, atau <b>Tolak</b>. Minta perbaikan dan Tolak wajib disertai alasan (IZ-04)</td></tr>
-<tr><td>3. Penilaian teknis</td><td>Instansi teknis</td><td>Hanya untuk jenis izin yang memerlukannya. Memilih <b>Memenuhi</b> (permohonan disetujui) atau <b>Tidak memenuhi</b> (ditolak) dan menulis rekomendasi (IZ-05)</td></tr>
-<tr><td>4. Penerbitan</td><td>Petugas DPMPTSP</td><td>Klik <b>Terbitkan izin</b>. Nomor izin dibuat otomatis sesuai format dinas, dan dokumen izin ber-QR dibuat sistem. Pindaian yang sudah ditandatangani bisa diunggah sesudahnya (IZ-06)</td></tr>
-<tr><td>5. Mengunduh izin</td><td>Pemohon</td><td>Mengunduh dokumen izin dari akunnya. QR di dokumen membuka halaman verifikasi keaslian. Izin yang terbit otomatis masuk Database NonOSS (IZ-09)</td></tr>
+<tr><td>2. Verifikasi administrasi</td><td>Petugas DPMPTSP</td><td>Membuka permohonan dari <b>Antrean saya</b>, menandai setiap dokumen <b>Sesuai</b> atau <b>Tidak sesuai</b> dengan catatan, lalu memilih <b>Minta perbaikan</b>, <b>Lengkap, teruskan ke Dinas PUPR</b>, atau <b>Tolak</b>. Minta perbaikan dan Tolak wajib disertai alasan (IZ-04)</td></tr>
+<tr><td>3. Verifikasi tata ruang</td><td>Dinas PUPR</td><td>Memilih <b>Sesuai tata ruang</b> (memilih Kantah ATR/BPN tujuan dan boleh melampirkan surat permohonan PTP), <b>Perlu revisi rencana lokasi</b> (kembali ke pemohon), atau <b>Tidak sesuai tata ruang</b> (ditolak), dengan hasil kajian (IZ-05)</td></tr>
+<tr><td>4. Pertimbangan Teknis Pertanahan</td><td>Kantah ATR/BPN</td><td>Mengisi hasil PTP (dapat / tidak dapat dipertimbangkan) dan dokumennya, lalu <b>Sampaikan hasil PTP</b> ke DPMPTSP</td></tr>
+<tr><td>5. Validasi akhir dan TTE</td><td>Kepala Dinas</td><td>Memeriksa hasil verifikasi dan kajian, mencentang pernyataan, lalu <b>Validasi dan tandatangani</b>. Nomor izin dibuat otomatis; dokumen ber-QR memuat nama dan NIP penandatangan. Dokumen dari aplikasi TTE lain (mis. BSrE) bisa diunggah (IZ-06)</td></tr>
+<tr><td>6. Mengunduh izin</td><td>Pemohon</td><td>Mengunduh Surat Izin Non-Berusaha dari akunnya. QR di dokumen membuka halaman verifikasi keaslian. Izin yang terbit otomatis masuk Database NonOSS (IZ-09)</td></tr>
 </tbody></table></div>
 </section>
 
@@ -240,9 +215,10 @@
   <li><b>Halaman publik (3 menit).</b> Buka beranda, lalu <b>Layanan izin</b>: tunjukkan persyaratan dan alur KKPR. Buka <b>Data perizinan</b> untuk statistik publik.</li>
   <li><b>Pendaftaran (3 menit).</b> Klik <b>Daftar</b>, isi data rekaan dengan email yang bisa dibuka di depan hadirin, lalu masukkan kode OTP yang masuk.</li>
   <li><b>Pemohon (3 menit).</b> Masuk sebagai <span class="kode">pemohon@sik.test</span>. Tunjukkan dashboard, permohonan KKPR contoh, dan statusnya. Tunjukkan cara mengunggah syarat dan pratinjau PDF.</li>
-  <li><b>Petugas (5 menit).</b> Masuk sebagai <span class="kode">petugas@sik.test</span>. Buka <b>Antrean saya</b>, pilih permohonan, tandai tiap dokumen <b>Sesuai</b>, lalu <b>Teruskan ke instansi teknis</b>. Tunjukkan juga <b>Layanan berbantuan</b> untuk pemohon yang datang ke loket.</li>
-  <li><b>Instansi teknis (2 menit).</b> Masuk sebagai <span class="kode">pupr@sik.test</span>. Buka permohonan dari <b>Antrean saya</b>, pilih <b>Memenuhi</b>, dan tulis rekomendasi.</li>
-  <li><b>Izin terbit (3 menit).</b> Kembali sebagai petugas, buka permohonan yang <b>Disetujui</b>, klik <b>Terbitkan izin</b>. Unduh dokumen izin, lalu pindai QR-nya dengan HP untuk menunjukkan halaman verifikasi.</li>
+  <li><b>Petugas (5 menit).</b> Masuk sebagai <span class="kode">petugas@sik.test</span>. Buka <b>Antrean saya</b>, pilih permohonan, tandai tiap dokumen <b>Sesuai</b>, lalu <b>Lengkap, teruskan ke Dinas PUPR</b>. Tunjukkan juga <b>Layanan berbantuan</b> untuk pemohon yang datang ke loket.</li>
+  <li><b>Dinas PUPR (2 menit).</b> Masuk sebagai <span class="kode">pupr@sik.test</span>. Buka permohonan dari <b>Antrean saya</b>, pilih <b>Sesuai tata ruang</b>, tulis hasil kajian, lalu <b>Simpan penilaian</b>: permohonan diteruskan ke Kantah ATR/BPN.</li>
+  <li><b>Kantah ATR/BPN (2 menit).</b> Masuk sebagai <span class="kode">atrbpn@sik.test</span>. Isi hasil Pertimbangan Teknis Pertanahan, klik <b>Sampaikan hasil PTP</b>.</li>
+  <li><b>Validasi dan TTE (3 menit).</b> Masuk sebagai <span class="kode">pimpinan@sik.test</span> (Kepala Dinas), buka permohonan dari <b>Antrean saya</b>, centang pernyataan, klik <b>Validasi dan tandatangani</b>. Unduh dokumen izin, lalu pindai QR-nya dengan HP untuk menunjukkan halaman verifikasi.</li>
   <li><b>Database dan laporan (3 menit).</b> Buka <b>Berusaha (OSS-RBA)</b>, terapkan filter kecamatan atau sektor, ekspor ke Excel. Masuk sebagai <span class="kode">pimpinan@sik.test</span> dan buka <b>Laporan layanan</b>.</li>
   <li><b>Investasi (3 menit).</b> Buka <b>Investasi</b>, saring per sektor, klik <b>Lihat di peta</b>, lalu <b>Profil lengkap</b> dan <b>Petunjuk arah</b>. Tutup dengan menunjukkan cara admin menambah konten di <b>Pengaturan sistem</b>.</li>
 </ol>

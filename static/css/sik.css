@@ -161,7 +161,7 @@ p{margin:0 0 10px}
 /* Lencana status */
 .lencana{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;font-size:.78rem;font-weight:600;white-space:nowrap;background:var(--abu-muda);color:var(--teks-2)}
 .lencana::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.lencana.diajukan,.lencana.diproses,.lencana.penilaian_teknis,.lencana.disetujui,.lencana.verifikasi_kasi,.lencana.verifikasi_kabid,.lencana.verifikasi_kadis,.lencana.aktif{background:var(--biru-muda);color:var(--biru)}
+.lencana.diajukan,.lencana.diproses,.lencana.penilaian_teknis,.lencana.kajian_pertanahan,.lencana.disetujui,.lencana.verifikasi_kasi,.lencana.verifikasi_kabid,.lencana.verifikasi_kadis,.lencana.aktif{background:var(--biru-muda);color:var(--biru)}
 .lencana.dikembalikan,.lencana.perlu_perbaikan{background:var(--kuning-muda);color:var(--kuning)}
 .lencana.ditolak,.lencana.dicabut,.lencana.komitmen_ditolak,.lencana.tidak_sesuai,.lencana.coret{background:var(--merah-muda);color:var(--merah)}
 .lencana.terbit,.lencana.sesuai,.lencana.sah{background:var(--hijau-muda);color:var(--hijau)}
@@ -221,7 +221,8 @@ button.polos{background:none;border:0;padding:0;font:inherit;color:inherit;curso
 .pesan::before{content:"";width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none;background:var(--hijau)}
 .pesan.error::before{background:var(--merah)}.pesan.warning::before{background:var(--kuning)}.pesan.info::before{background:var(--biru)}
 .peringatan{border-radius:var(--r);padding:14px 16px;background:var(--kuning-muda);color:var(--teks);border:1px solid color-mix(in srgb,var(--kuning) 35%,transparent);margin-bottom:16px}
-.peringatan b{display:block;color:var(--kuning);margin-bottom:2px}
+.peringatan b{display:flex;align-items:center;gap:6px;color:var(--kuning);margin-bottom:2px}
+.peringatan b .ikon{width:16px;height:16px}
 
 /* Data */
 dl.data{display:grid;grid-template-columns:minmax(90px,38%) 1fr;gap:10px 12px;margin:0;font-size:.9rem}
@@ -229,7 +230,7 @@ dl.data dt{color:var(--redup)}
 dl.data dd{margin:0;overflow-wrap:anywhere;font-weight:500}
 
 /* Detail: langkah */
-.langkah{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr)}
+.langkah{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .langkah li{position:relative;padding:0 8px;text-align:center;font-size:.82rem}
 .langkah li::after{content:"";position:absolute;top:15px;left:calc(50% + 20px);right:calc(-50% + 20px);height:2px;border-radius:2px;background:var(--garis)}
 .langkah li:last-child::after{display:none}
@@ -242,7 +243,7 @@ dl.data dd{margin:0;overflow-wrap:anywhere;font-weight:500}
 .langkah b{display:block;font-weight:600}
 .langkah small{display:block;color:var(--redup);font-size:.76rem;line-height:1.35}
 @media(max-width:640px){
-  .langkah{grid-template-columns:1fr;gap:0}
+  .langkah{grid-auto-flow:row;grid-template-columns:1fr;gap:0}
   .langkah li{display:grid;grid-template-columns:32px 1fr;gap:0 12px;text-align:left;padding:0 0 16px}
   .langkah li::after{top:36px;bottom:2px;left:15px;right:auto;width:2px;height:auto}
   .langkah .bulat{margin:0;grid-row:span 2}
@@ -284,9 +285,13 @@ dl.data dd{margin:0;overflow-wrap:anywhere;font-weight:500}
 .publik{background:var(--latar)}
 .publik-atas{display:flex;align-items:center;gap:16px;max-width:1120px;margin:auto;padding:16px 24px}
 .publik-atas nav{margin-left:auto;display:flex;align-items:center;gap:6px}
-.publik-atas nav a:not(.tombol){color:var(--teks-2);font-weight:500;font-size:.92rem;padding:8px 10px;border-radius:8px}
+.publik-atas nav a:not(.tombol){display:inline-flex;align-items:center;gap:6px;color:var(--teks-2);font-weight:500;font-size:.92rem;padding:8px 10px;border-radius:8px}
+.publik-atas nav a .ikon{width:16px;height:16px}
+.chip .ikon{width:14px;height:14px}
+.ikon-teks{display:inline-flex;align-items:center;gap:6px}
+.ikon-teks .ikon{width:15px;height:15px}
 .publik-atas nav a:not(.tombol):hover{background:var(--permukaan-2);text-decoration:none;color:var(--teks)}
-@media(max-width:560px){.publik-atas{flex-wrap:wrap;padding:12px 16px;gap:8px}.publik-atas nav{margin-left:0;width:100%;flex-wrap:wrap;gap:2px}.publik-atas nav a:not(.tombol){padding:6px 8px}}
+@media(max-width:560px){.publik-atas{flex-wrap:wrap;padding:12px 16px;gap:8px}.publik-atas nav{margin-left:0;width:100%;flex-wrap:wrap;gap:2px}.publik-atas nav a:not(.tombol){padding:6px 8px}.publik-atas nav a:not(.tombol) .ikon{display:none}}
 .panggung{position:relative;overflow:hidden;isolation:isolate}
 .panggung::before{content:"";position:absolute;inset:0;z-index:-1;
   background:radial-gradient(600px 300px at 50% 0%,color-mix(in srgb,var(--utama) 22%,transparent),transparent 70%),

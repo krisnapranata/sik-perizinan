@@ -2,7 +2,7 @@
 {% block isi %}
 <div class="kepala">
   <div><h1>{{ u.nama }}</h1><div class="deret" style="margin-top:10px"><span class="chip kode">NIB {{ u.nib }}</span>{% if u.jenis_perusahaan %}<span class="chip">{{ u.jenis_perusahaan }}</span>{% endif %}{% if u.status_pm %}<span class="chip">{{ u.status_pm }}</span>{% endif %}</div></div>
-  <a class="tombol garis" href="{% url 'basisdata:oss_daftar' %}?q={{ u.nib }}">Kembali ke daftar</a>
+  <a class="tombol garis" href="{% url 'basisdata:oss_daftar' %}?q={{ u.nib }}">{% include "ikon/arrow-left.svg" %}Kembali ke daftar</a>
 </div>
 <div class="kisi kisi-kpi">
   <div class="kartu kpi sorot"><div class="kpi-atas">Proyek<span class="kpi-ikon">{% include "ikon/files.svg" %}</span></div><div class="kpi-angka">{{ rekap.proyek|ribuan }}</div><div class="kpi-bawah">terdaftar di OSS</div></div>

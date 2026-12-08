@@ -64,16 +64,18 @@ class DasarUji(TestCase):
 
         cls.pupr = Instansi.objects.get(singkatan="PUPR")
         cls.bappeda = Instansi.objects.get(singkatan="Bappeda")
+        cls.atr = Instansi.objects.get(singkatan="ATR/BPN")
         cls.petugas = akun("petugas@uji.test", Peran.PETUGAS)
         cls.petugas_lain = akun("petugas2@uji.test", Peran.PETUGAS)
         cls.penilai = akun("pupr@uji.test", Peran.INSTANSI, instansi=cls.pupr)
         cls.penilai_lain = akun("bappeda@uji.test", Peran.INSTANSI, instansi=cls.bappeda)
-        cls.pimpinan = akun("pimpinan@uji.test", Peran.PIMPINAN)
+        cls.penilai_atr = akun("atr@uji.test", Peran.INSTANSI, instansi=cls.atr)
+        cls.pimpinan = akun("pimpinan@uji.test", Peran.PIMPINAN, nip="197001012000031001")
         cls.admin_sistem = akun("admin@uji.test", Peran.ADMIN)
         cls.pemohon = buat_pemohon("a@uji.test")
         cls.pemohon_lain = buat_pemohon("b@uji.test")
         cls.selong = Kecamatan.objects.get(nama="Selong")
-        cls.kkpr = JenisIzin.objects.get(kode="KKPR-NB")  # perlu penilaian PUPR
+        cls.kkpr = JenisIzin.objects.get(kode="KKPR-NB")  # perlu kajian PUPR lalu PTP ATR/BPN
         cls.sederhana = JenisIzin.objects.create(nama="Izin Sederhana Uji", kode="UJI", sla_hari=5)
         SyaratIzin.objects.create(jenis_izin=cls.sederhana, nama="KTP pemohon")
 
@@ -103,14 +105,22 @@ class DasarUji(TestCase):
         p.refresh_from_db()
         return p
 
-    def disetujui(self, **kw):
+    def di_pertanahan(self, **kw):
+        """Dinas PUPR menyatakan sesuai tata ruang dan meminta PTP ke Kantah ATR/BPN."""
         p = self.dinilai(**kw)
         services.nilai(p, self.penilai, HasilPenilaian.MEMENUHI, "Sesuai RTRW.")
         p.refresh_from_db()
         return p
 
+    def disetujui(self, **kw):
+        """Hasil PTP sudah disampaikan; menunggu validasi akhir Kepala Dinas."""
+        p = self.di_pertanahan(**kw)
+        services.nilai(p, self.penilai_atr, HasilPenilaian.MEMENUHI, "PTP dapat dipertimbangkan.")
+        p.refresh_from_db()
+        return p
+
     def terbit(self, **kw):
         p = self.disetujui(**kw)
-        services.terbitkan(p, self.petugas)
+        services.terbitkan(p, self.pimpinan)
         p.refresh_from_db()
         return p

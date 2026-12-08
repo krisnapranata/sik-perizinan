@@ -41,10 +41,12 @@ class DataDemo(DasarUji):
         if p.jenis_izin.perlu_kajian_teknis:
             services.proses(p, Aksi.TERUSKAN, petugas)
             services.nilai(p, User.objects.get(email="pupr@sik.test"), HasilPenilaian.MEMENUHI, "Rekaan.")
+            p.refresh_from_db()
+            services.nilai(p, User.objects.get(email="atrbpn@sik.test"), HasilPenilaian.MEMENUHI, "Rekaan.")
         else:
             services.proses(p, Aksi.SETUJUI, petugas)
         p.refresh_from_db()
-        services.terbitkan(p, petugas)
+        services.terbitkan(p, User.objects.get(email="pimpinan@sik.test"))
         p.refresh_from_db()
         return p
 
@@ -91,7 +93,7 @@ class DataDemo(DasarUji):
         self.assertTrue(Permohonan.objects.filter(pk=asli.pk).exists())
         # --reset mengaktifkan kembali.
         demo_cmd("--reset")
-        self.assertEqual(User.objects.filter(email__in=demo.EMAIL_DEMO, is_active=True).count(), 5)
+        self.assertEqual(User.objects.filter(email__in=demo.EMAIL_DEMO, is_active=True).count(), 6)
 
     def test_production_reset_tanpa_konfirmasi_ditolak(self):
         demo_cmd()

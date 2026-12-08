@@ -1,4 +1,15 @@
-"""Semua perubahan status permohonan hanya lewat modul ini (alur PRD PANDU LOTIM 6.1 dan 6.4)."""
+"""Semua perubahan status permohonan hanya lewat modul ini.
+
+Alur (alur-proses-perizinan.md):
+ 1-2  Pemohon mengajukan dan mengunggah berkas                      -> Diajukan
+ 3-4  DPMPTSP verifikasi kelengkapan; tidak lengkap -> Perlu perbaikan (pemohon kirim ulang)
+ 5    DPMPTSP meneruskan berkas + permintaan kajian ke Dinas PUPR    -> Verifikasi tata ruang
+ 6-7  Dinas PUPR cek RTRW; sesuai -> surat permohonan PTP ke Kantah ATR/BPN
+                           tidak sesuai -> Ditolak, atau revisi rencana lokasi (Perlu perbaikan)
+ 8    Kantah ATR/BPN proses PTP dan menyampaikan hasil ke DPMPTSP    -> Validasi akhir
+ 9    Kepala Dinas DPMPTSP validasi akhir dan TTE                    -> Terbit
+ 10   Pemohon mengunduh Surat Izin Non-Berusaha
+"""
 
 from django.conf import settings
 from django.core.files.base import ContentFile
@@ -21,12 +32,14 @@ from perizinan.models import (
     RiwayatVerifikasi,
     StatusCek,
     StatusPermohonan,
+    TahapPenilaian,
     nomor_registrasi_baru,
 )
 from perizinan.permissions import (
     bisa_cek_dokumen,
     bisa_nilai,
     bisa_perbaiki,
+    bisa_validasi,
     bisa_verifikasi,
 )
 
@@ -37,13 +50,26 @@ class TransisiTidakValid(Exception):
     """Pesannya aman ditampilkan ke pengguna."""
 
 
-# (status sekarang, aksi) -> status baru. Aksi petugas; penilaian instansi lewat nilai().
+# (status sekarang, aksi) -> status baru. Keputusan petugas (Diajukan) dan Kepala Dinas
+# (Disetujui = menunggu validasi akhir). Penilaian instansi lewat nilai(), TTE lewat terbitkan().
 TRANSISI = {
     (S.DIAJUKAN, Aksi.MINTA_PERBAIKAN): S.PERLU_PERBAIKAN,
     (S.DIAJUKAN, Aksi.TERUSKAN): S.PENILAIAN_TEKNIS,
     (S.DIAJUKAN, Aksi.SETUJUI): S.DISETUJUI,
     (S.DIAJUKAN, Aksi.TOLAK): S.DITOLAK,
+    (S.DISETUJUI, Aksi.TOLAK): S.DITOLAK,
     (S.DISETUJUI, Aksi.TERBIT): S.TERBIT,
+}
+# Tahap penilaian instansi menurut status permohonan.
+TAHAP_STATUS = {
+    S.PENILAIAN_TEKNIS: TahapPenilaian.TATA_RUANG,
+    S.KAJIAN_PERTANAHAN: TahapPenilaian.PERTANAHAN,
+}
+HASIL_TAHAP = {
+    TahapPenilaian.TATA_RUANG: (
+        HasilPenilaian.MEMENUHI, HasilPenilaian.REVISI, HasilPenilaian.TIDAK_MEMENUHI
+    ),
+    TahapPenilaian.PERTANAHAN: (HasilPenilaian.MEMENUHI, HasilPenilaian.TIDAK_MEMENUHI),
 }
 WAJIB_CATATAN = {Aksi.MINTA_PERBAIKAN, Aksi.TOLAK}
 EMAIL_AKSI = {
@@ -54,8 +80,13 @@ EMAIL_AKSI = {
 }
 
 
+def tahap_penilaian(permohonan):
+    """Tahap penilaian instansi yang sedang berjalan, atau None."""
+    return TAHAP_STATUS.get(permohonan.status)
+
+
 def aksi_tersedia(permohonan):
-    """Penilaian teknis hanya bila jenis izinnya memerlukan (PRD 6.4)."""
+    """Kajian teknis (PUPR lalu ATR/BPN) hanya bila jenis izinnya memerlukan."""
     aksi = [a for (status, a) in TRANSISI if status == permohonan.status and a != Aksi.TERBIT]
     if permohonan.jenis_izin.perlu_kajian_teknis:
         aksi = [a for a in aksi if a != Aksi.SETUJUI]
@@ -172,10 +203,10 @@ def _pastikan_dokumen_sesuai(permohonan):
 
 @transaction.atomic
 def proses(permohonan, aksi, pengguna, catatan="", instansi=None):
-    """Keputusan petugas pada verifikasi administrasi (IZ-04)."""
+    """Keputusan petugas pada verifikasi administrasi, atau penolakan oleh Kepala Dinas."""
     permohonan = _kunci(permohonan)
     catatan = catatan.strip()
-    if not bisa_verifikasi(pengguna, permohonan):
+    if not (bisa_verifikasi(pengguna, permohonan) or bisa_validasi(pengguna, permohonan)):
         raise TransisiTidakValid("Anda tidak berwenang memproses permohonan pada tahap ini.")
     if aksi not in aksi_tersedia(permohonan):
         raise TransisiTidakValid("Aksi tidak tersedia pada tahap ini.")
@@ -191,12 +222,14 @@ def proses(permohonan, aksi, pengguna, catatan="", instansi=None):
             raise TransisiTidakValid("Pilih instansi teknis tujuan.")
         permohonan.instansi_penilai = instansi
         kolom.append("instansi_penilai")
-        catatan = catatan or f"Diteruskan ke {instansi.nama}."
+        catatan = catatan or f"Berkas lengkap, diteruskan ke {instansi.nama} untuk kajian teknis."
 
     _pindah(permohonan, aksi, TRANSISI[(permohonan.status, aksi)], pengguna, catatan, kolom)
     notifikasi.kirim_email(permohonan, EMAIL_AKSI[aksi])
     if aksi == Aksi.TERUSKAN:
         notifikasi.kabari_instansi(permohonan)
+    if aksi == Aksi.SETUJUI:
+        notifikasi.kabari_pimpinan(permohonan)
     if aksi == Aksi.TOLAK:
         _catat_ke_database(permohonan, pengguna)
     return permohonan
@@ -220,29 +253,57 @@ def cek_dokumen(dokumen, status_cek, pengguna, catatan=""):
 
 
 @transaction.atomic
-def nilai(permohonan, pengguna, hasil, rekomendasi, berkas=None):
-    """IZ-05: memenuhi -> Disetujui; tidak memenuhi -> Ditolak dengan alasan (PRD 6.4)."""
+def nilai(permohonan, pengguna, hasil, rekomendasi, berkas=None, instansi_lanjut=None):
+    """Kajian teknis dua tahap.
+
+    Dinas PUPR (tata ruang): sesuai -> surat permohonan PTP ke Kantah ATR/BPN; perlu revisi ->
+    kembali ke pemohon untuk merevisi rencana lokasi; tidak sesuai -> ditolak.
+    Kantah ATR/BPN (PTP): hasil kajian disampaikan ke DPMPTSP untuk validasi akhir Kepala Dinas.
+    """
     permohonan = _kunci(permohonan)
     rekomendasi = (rekomendasi or "").strip()
     if not bisa_nilai(pengguna, permohonan):
         raise TransisiTidakValid("Anda tidak berwenang menilai permohonan ini.")
-    if hasil not in HasilPenilaian.values:
-        raise TransisiTidakValid("Hasil penilaian tidak valid.")
+    tahap = TAHAP_STATUS[permohonan.status]
+    if hasil not in HASIL_TAHAP[tahap]:
+        raise TransisiTidakValid("Hasil penilaian tidak valid untuk tahap ini.")
     if not rekomendasi:
         raise TransisiTidakValid("Rekomendasi atau alasan wajib diisi.")
+
+    kolom = []
+    if tahap == TahapPenilaian.TATA_RUANG:
+        if hasil == HasilPenilaian.MEMENUHI:
+            tujuan = instansi_lanjut or permohonan.jenis_izin.instansi_pertanahan
+            if tujuan is None or not tujuan.aktif:
+                raise TransisiTidakValid("Pilih Kantah ATR/BPN tujuan Pertimbangan Teknis Pertanahan.")
+            if tujuan.pk == pengguna.instansi_id:
+                raise TransisiTidakValid("PTP harus diteruskan ke instansi lain (Kantah ATR/BPN).")
+            permohonan.instansi_penilai = tujuan
+            kolom.append("instansi_penilai")
+            aksi, ke, email = Aksi.SESUAI_TATA_RUANG, S.KAJIAN_PERTANAHAN, "pertanahan"
+        elif hasil == HasilPenilaian.REVISI:
+            aksi, ke, email = Aksi.REVISI_LOKASI, S.PERLU_PERBAIKAN, "perlu_perbaikan"
+        else:
+            aksi, ke, email = Aksi.TOLAK_TATA_RUANG, S.DITOLAK, "ditolak"
+    else:
+        aksi, ke, email = Aksi.HASIL_PTP, S.DISETUJUI, "disetujui"
+
     PenilaianTeknis.objects.create(
         permohonan=permohonan,
         instansi=pengguna.instansi,
         penilai=pengguna,
+        tahap=tahap,
         hasil=hasil,
         rekomendasi=rekomendasi,
         berkas=berkas or "",
     )
-    memenuhi = hasil == HasilPenilaian.MEMENUHI
-    aksi = Aksi.MEMENUHI if memenuhi else Aksi.TIDAK_MEMENUHI
-    _pindah(permohonan, aksi, S.DISETUJUI if memenuhi else S.DITOLAK, pengguna, rekomendasi)
-    notifikasi.kirim_email(permohonan, "disetujui" if memenuhi else "ditolak")
-    if not memenuhi:
+    _pindah(permohonan, aksi, ke, pengguna, rekomendasi, kolom)
+    notifikasi.kirim_email(permohonan, email)
+    if ke == S.KAJIAN_PERTANAHAN:
+        notifikasi.kabari_instansi(permohonan)
+    elif ke == S.DISETUJUI:
+        notifikasi.kabari_pimpinan(permohonan)
+    elif ke == S.DITOLAK:
         _catat_ke_database(permohonan, pengguna)
     return permohonan
 
@@ -261,12 +322,14 @@ def _nomor_izin_baru(jenis_izin, tanggal):
 
 @transaction.atomic
 def terbitkan(permohonan, pengguna, berkas_ttd=None):
-    """IZ-06 dan IZ-09: nomor otomatis, dokumen izin ber-QR dibuat sistem."""
+    """Langkah 9: validasi akhir dan TTE Kepala Dinas. Nomor izin otomatis, dokumen ber-QR."""
     from perizinan.dokumen_izin import buat_pdf
 
     permohonan = _kunci(permohonan)
-    if not bisa_verifikasi(pengguna, permohonan) or permohonan.status != S.DISETUJUI:
-        raise TransisiTidakValid("Izin hanya bisa diterbitkan setelah permohonan disetujui.")
+    if not bisa_validasi(pengguna, permohonan):
+        raise TransisiTidakValid(
+            "Izin hanya bisa divalidasi dan ditandatangani Kepala Dinas setelah hasil kajian diterima."
+        )
     tanggal = timezone.localdate()
     izin = IzinTerbit(
         permohonan=permohonan,
@@ -277,12 +340,14 @@ def terbitkan(permohonan, pengguna, berkas_ttd=None):
             else _nomor_izin_baru(permohonan.jenis_izin, tanggal)
         ),
         tanggal_terbit=tanggal,
+        ditandatangani_oleh=pengguna,
     )
     izin.berkas.save("izin.pdf", ContentFile(buat_pdf(izin)), save=False)
     if berkas_ttd:
         izin.berkas_ttd = berkas_ttd
     izin.save()
-    _pindah(permohonan, Aksi.TERBIT, S.TERBIT, pengguna, f"Nomor izin {izin.nomor_izin}.")
+    _pindah(permohonan, Aksi.TERBIT, S.TERBIT, pengguna,
+            f"Divalidasi dan ditandatangani secara elektronik. Nomor izin {izin.nomor_izin}.")
     notifikasi.kirim_email(permohonan, "terbit")
     _catat_ke_database(permohonan, pengguna, izin)
     return permohonan
@@ -295,6 +360,17 @@ def ganti_dokumen_izin(permohonan, berkas, pengguna):
     izin.save(update_fields=["berkas_ttd"])
     catat(pengguna, "izin.unggah_ttd", izin)
     return izin
+
+
+def _nama_instansi_penilai(permohonan):
+    """Semua instansi yang menilai (mis. Dinas PUPR lalu Kantah ATR/BPN), urut waktu."""
+    nama = []
+    for n in permohonan.penilaian.select_related("instansi").order_by("waktu", "id"):
+        if n.instansi.nama not in nama:
+            nama.append(n.instansi.nama)
+    if not nama and permohonan.instansi_penilai:
+        nama.append(permohonan.instansi_penilai.nama)
+    return ", ".join(nama)[:120]
 
 
 def _catat_ke_database(permohonan, pengguna, izin=None):
@@ -326,7 +402,7 @@ def _catat_ke_database(permohonan, pengguna, izin=None):
         "kecamatan_id": permohonan.kecamatan_id,
         "kelurahan": kelurahan,
         "status": StatusNonOSS.TERBIT if izin else StatusNonOSS.DITOLAK,
-        "instansi_teknis": permohonan.instansi_penilai.nama if permohonan.instansi_penilai else "",
+        "instansi_teknis": _nama_instansi_penilai(permohonan),
         "dokumen": izin.berkas_unduhan.name if izin else "",
     }
     catatan, dibuat = IzinNonOSS.objects.update_or_create(
@@ -341,9 +417,14 @@ def antrean(pengguna):
     """Permohonan yang menunggu tindakan pengguna, yang paling lama menunggu di atas."""
     qs = Permohonan.objects.select_related("pemohon", "jenis_izin", "kecamatan")
     if pengguna.peran == Peran.PETUGAS:
-        qs = qs.filter(status__in=[S.DIAJUKAN, S.DISETUJUI])
+        qs = qs.filter(status=S.DIAJUKAN)
     elif pengguna.peran == Peran.INSTANSI and pengguna.instansi_id:
-        qs = qs.filter(status=S.PENILAIAN_TEKNIS, instansi_penilai_id=pengguna.instansi_id)
+        qs = qs.filter(
+            status__in=[S.PENILAIAN_TEKNIS, S.KAJIAN_PERTANAHAN],
+            instansi_penilai_id=pengguna.instansi_id,
+        )
+    elif pengguna.peran == Peran.PIMPINAN:
+        qs = qs.filter(status=S.DISETUJUI)
     else:
         return qs.none()
     return qs.order_by("diajukan_pada", "diperbarui_pada")

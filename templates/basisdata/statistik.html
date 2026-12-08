@@ -4,7 +4,7 @@
 <div class="kepala">
   <div><h1>Data dan analisis perizinan</h1><p>Angka agregat dari database perizinan berusaha (OSS-RBA) dan nonberusaha{% if d.tahun %}, tahun {{ d.tahun }}{% endif %}.</p></div>
   <div class="deret">
-    <form class="deret" method="get"><label class="sr" for="tahun">Tahun</label><select id="tahun" name="tahun" style="width:auto;min-height:40px"><option value="">Semua tahun</option>{% for t in d.pilihan_tahun %}<option value="{{ t }}" {% if d.tahun == t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select><button class="garis">Tampilkan</button></form>
+    <form class="deret" method="get"><label class="sr" for="tahun">Tahun</label><select id="tahun" name="tahun" style="width:auto;min-height:40px"><option value="">Semua tahun</option>{% for t in d.pilihan_tahun %}<option value="{{ t }}" {% if d.tahun == t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select><button class="garis">{% include "ikon/calendar.svg" %}Tampilkan</button></form>
     <a class="tombol garis" href="{% url 'basisdata:statistik_ekspor' 'xlsx' %}{% if d.tahun %}?tahun={{ d.tahun }}{% endif %}">{% include "ikon/download.svg" %}Excel</a>
     <a class="tombol aksen" href="{% url 'basisdata:statistik_ekspor' 'pdf' %}{% if d.tahun %}?tahun={{ d.tahun }}{% endif %}">{% include "ikon/download.svg" %}PDF</a>
   </div>

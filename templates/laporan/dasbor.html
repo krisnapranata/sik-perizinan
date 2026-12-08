@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block judul %}Laporan {{ d.judul_bulan|date:"F Y" }}{% endblock %}
 {% block isi %}
 <div class="kepala"><div><h1>Laporan layanan izin</h1><p>{{ d.judul_bulan|date:"F Y" }}</p></div>
-<div class="deret"><form class="deret" method="get"><label class="sr" for="bulan">Bulan</label><input id="bulan" type="month" name="bulan" value="{{ d.judul_bulan|date:'Y-m' }}" style="width:auto;min-height:40px"><button class="garis">Tampilkan</button></form>
+<div class="deret"><form class="deret" method="get"><label class="sr" for="bulan">Bulan</label><input id="bulan" type="month" name="bulan" value="{{ d.judul_bulan|date:'Y-m' }}" style="width:auto;min-height:40px"><button class="garis">{% include "ikon/calendar.svg" %}Tampilkan</button></form>
 <a class="tombol garis" href="{% url 'laporan:ekspor_excel' %}?bulan={{ d.judul_bulan|date:'Y-m' }}">{% include "ikon/download.svg" %}Excel</a><a class="tombol aksen" href="{% url 'laporan:ekspor_pdf' %}?bulan={{ d.judul_bulan|date:'Y-m' }}">{% include "ikon/download.svg" %}PDF</a></div></div>
 
 <div class="kisi kisi-2-1">

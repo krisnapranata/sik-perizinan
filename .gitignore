@@ -14,3 +14,6 @@ backups/
 .claude/
 # Data uji berisi data usaha asli dari OSS
 Data_Uji_aplikasi.xlsx
+
+# Tangkapan layar uji E2E yang gagal
+e2e/hasil/

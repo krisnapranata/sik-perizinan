@@ -21,7 +21,8 @@ def jatuh_tempo(sisa_hari=1):
     ambang = timezone.now() + timedelta(days=sisa_hari)
     hasil = []
     aktif = Permohonan.objects.filter(
-        status__in=[S.DIAJUKAN, S.PENILAIAN_TEKNIS, S.DISETUJUI], diajukan_pada__isnull=False
+        status__in=[S.DIAJUKAN, S.PENILAIAN_TEKNIS, S.KAJIAN_PERTANAHAN, S.DISETUJUI],
+        diajukan_pada__isnull=False,
     ).select_related("jenis_izin")
     for p in aktif:
         if p.batas_layanan <= ambang:
@@ -37,10 +38,11 @@ class Command(BaseCommand):
 
     def handle(self, *args, sisa_hari, **options):
         daftar = jatuh_tempo(sisa_hari)
-        petugas = [p for p in daftar if p.status in (S.DIAJUKAN, S.DISETUJUI)]
+        petugas = [p for p in daftar if p.status == S.DIAJUKAN]
+        pimpinan = [p for p in daftar if p.status == S.DISETUJUI]
         per_instansi = {}
         for p in daftar:
-            if p.status == S.PENILAIAN_TEKNIS and p.instansi_penilai_id:
+            if p.status in (S.PENILAIAN_TEKNIS, S.KAJIAN_PERTANAHAN) and p.instansi_penilai_id:
                 per_instansi.setdefault(p.instansi_penilai_id, []).append(p)
 
         dikirim = 0
@@ -50,6 +52,12 @@ class Command(BaseCommand):
                     "email", flat=True
                 ):
                     notifikasi.pengingat_sla(email, petugas)
+                    dikirim += 1
+            if pimpinan:
+                for email in User.objects.filter(peran=Peran.PIMPINAN, is_active=True).values_list(
+                    "email", flat=True
+                ):
+                    notifikasi.pengingat_sla(email, pimpinan)
                     dikirim += 1
             for instansi_id, isi in per_instansi.items():
                 for email in User.objects.filter(

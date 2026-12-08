@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% load angka %}{% block judul %}{{ p.nama }}{% endblock %}{% block lebar %}penuh{% endblock %}
 {% block isi %}
-<p class="kecil"><a href="{% url 'investasi:daftar' %}">← Semua potensi investasi</a></p>
+<p class="kecil"><a class="ikon-teks" href="{% url 'investasi:daftar' %}">{% include "ikon/arrow-left.svg" %}Semua potensi investasi</a></p>
 <div class="kepala"><div>{% include "investasi/_lencana.html" %} <span class="chip">{{ p.get_sektor_display }}</span>
 <h1 style="margin-top:8px">{{ p.nama }}</h1><p>Kecamatan {{ p.kecamatan.nama }}{% if p.lokasi %}, {{ p.lokasi }}{% endif %}</p></div></div>
 
@@ -10,7 +10,7 @@
     <div class="kartu-kepala"><h2 id="judul-lokasi">Lokasi</h2>
     {% if p.ada_koordinat %}<div class="deret">
       <a class="tombol garis kecil" href="https://www.google.com/maps/search/?api=1&query={{ p.koordinat }}" target="_blank" rel="noopener">{% include "ikon/arrow-up-right.svg" %}Buka di Google Maps</a>
-      <a class="tombol garis kecil" href="https://www.google.com/maps/dir/?api=1&destination={{ p.koordinat }}" target="_blank" rel="noopener">Petunjuk arah</a>
+      <a class="tombol garis kecil" href="https://www.google.com/maps/dir/?api=1&destination={{ p.koordinat }}" target="_blank" rel="noopener">{% include "ikon/navigation.svg" %}Petunjuk arah</a>
     </div>{% endif %}</div>
     {% if p.ada_koordinat %}
     <div class="peta"><iframe title="Peta lokasi {{ p.nama }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"

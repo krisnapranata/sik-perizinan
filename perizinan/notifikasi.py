@@ -64,15 +64,36 @@ def _email_peran(**filter_pengguna):
 
 
 def kabari_instansi(permohonan):
-    """Instansi teknis diberi tahu ada permohonan yang menunggu penilaiannya."""
+    """Instansi yang dituju (Dinas PUPR atau Kantah ATR/BPN) diberi tahu ada permohonan menunggu."""
+    from akun.models import Peran
+    from perizinan.models import StatusPermohonan
+
+    if permohonan.status == StatusPermohonan.KAJIAN_PERTANAHAN:
+        tugas = "Pertimbangan Teknis Pertanahan (PTP)"
+        asal = "Dinas PUPR menyatakan lokasi sesuai tata ruang dan meminta PTP dari instansi Anda"
+    else:
+        tugas = "verifikasi kesesuaian tata ruang (RTRW)"
+        asal = "DPMPTSP meneruskan berkas dan permintaan kajian teknis ke instansi Anda"
+    _kirim_setelah_commit(
+        f"Permohonan {permohonan.nomor_registrasi} menunggu {tugas}",
+        f"Permohonan {permohonan.jenis_izin.nama} nomor {permohonan.nomor_registrasi}: {asal}.\n\n"
+        f"Buka: {_tautan(permohonan)}\n",
+        _email_peran(peran=Peran.INSTANSI, instansi=permohonan.instansi_penilai),
+        f"instansi permohonan {permohonan.pk}",
+    )
+
+
+def kabari_pimpinan(permohonan):
+    """Kepala Dinas diberi tahu ada permohonan yang menunggu validasi akhir dan TTE."""
     from akun.models import Peran
 
     _kirim_setelah_commit(
-        f"Permohonan {permohonan.nomor_registrasi} menunggu penilaian teknis",
-        f"Permohonan {permohonan.jenis_izin.nama} nomor {permohonan.nomor_registrasi} "
-        f"diteruskan ke instansi Anda untuk penilaian teknis.\n\nBuka: {_tautan(permohonan)}\n",
-        _email_peran(peran=Peran.INSTANSI, instansi=permohonan.instansi_penilai),
-        f"instansi permohonan {permohonan.pk}",
+        f"Permohonan {permohonan.nomor_registrasi} menunggu validasi akhir dan TTE",
+        f"Hasil kajian permohonan {permohonan.jenis_izin.nama} nomor "
+        f"{permohonan.nomor_registrasi} sudah diterima DPMPTSP dan menunggu validasi akhir "
+        f"serta tanda tangan elektronik Anda.\n\nBuka: {_tautan(permohonan)}\n",
+        _email_peran(peran=Peran.PIMPINAN),
+        f"pimpinan permohonan {permohonan.pk}",
     )
 
 

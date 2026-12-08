@@ -2,12 +2,12 @@
 {% block isi %}
 <div class="kepala">
   <div><h1>{{ p.jenis_izin.nama }}</h1>
-  <div class="deret" style="margin-top:10px"><span class="lencana {{ p.status }}">{{ p.get_status_display }}</span><span class="chip kode">{{ p.nomor_registrasi }}</span><span class="chip">{% if p.kanal == 'berbantuan' %}Dibantu petugas{% else %}Mandiri{% endif %}</span>{% if p.batas_layanan and p.status != 'terbit' and p.status != 'ditolak' and p.status != 'perlu_perbaikan' %}<span class="chip">Batas layanan {{ p.batas_layanan|date:"j M Y" }}</span>{% endif %}</div></div>
+  <div class="deret" style="margin-top:10px"><span class="lencana {{ p.status }}">{{ p.get_status_display }}</span><span class="chip kode">{{ p.nomor_registrasi }}</span><span class="chip">{% if p.kanal == 'berbantuan' %}{% include "ikon/store.svg" %}Dibantu petugas{% else %}{% include "ikon/user.svg" %}Mandiri{% endif %}</span>{% if p.batas_layanan and p.status != 'terbit' and p.status != 'ditolak' and p.status != 'perlu_perbaikan' %}<span class="chip">{% include "ikon/calendar.svg" %}Batas layanan {{ p.batas_layanan|date:"j M Y" }}</span>{% endif %}</div></div>
   {% if izin_terbit %}{% url 'perizinan:unduh_izin' p.nomor_registrasi as url_izin %}<div class="deret"><a class="tombol garis" href="{{ url_izin }}">{% include "ikon/download.svg" %}Unduh izin</a><a class="tombol aksen" href="{{ url_izin }}?lihat=1" data-pratinjau="{{ izin_terbit.berkas_unduhan|jenis_pratinjau }}" data-judul="Dokumen izin {{ izin_terbit.nomor_izin }}" data-unduh="{{ url_izin }}">{% include "ikon/eye.svg" %}Lihat dokumen izin</a></div>{% endif %}
 </div>
 
-{% if p.status == 'perlu_perbaikan' and p.catatan_terakhir %}<div class="peringatan" role="note"><b>Perlu diperbaiki sebelum dikirim ulang</b>{{ p.catatan_terakhir }}</div>
-{% elif p.status == 'ditolak' and p.catatan_terakhir %}<div class="peringatan" role="note"><b>Permohonan ditolak</b>{{ p.catatan_terakhir }}</div>
+{% if p.status == 'perlu_perbaikan' and p.catatan_terakhir %}<div class="peringatan" role="note"><b>{% include "ikon/triangle-alert.svg" %}Perlu diperbaiki sebelum dikirim ulang</b>{{ p.catatan_terakhir }}</div>
+{% elif p.status == 'ditolak' and p.catatan_terakhir %}<div class="peringatan" role="note"><b>{% include "ikon/circle-x.svg" %}Permohonan ditolak</b>{{ p.catatan_terakhir }}</div>
 {% elif p.catatan_terakhir %}<div class="pesan">{{ p.catatan_terakhir }}</div>{% endif %}
 
 {% if tahapan %}<section class="kartu" style="margin-bottom:16px">
@@ -22,7 +22,7 @@
 <div class="kisi kisi-detail">
 <div>
   <section class="kartu"><div class="kartu-kepala"><div><h2>Formulir permohonan</h2><p>Lokasi objek dan rencana kegiatan</p></div></div>
-  {% if form_formulir %}<form method="post" action="{% url 'perizinan:formulir' p.nomor_registrasi %}">{% csrf_token %}{{ form_formulir.as_div }}<button class="garis">Simpan formulir</button></form>
+  {% if form_formulir %}<form method="post" action="{% url 'perizinan:formulir' p.nomor_registrasi %}">{% csrf_token %}{{ form_formulir.as_div }}<button class="garis">{% include "ikon/save.svg" %}Simpan formulir</button></form>
   {% else %}<dl class="data">
     <dt>Alamat lokasi</dt><dd>{{ p.lokasi_alamat|default:"-" }}</dd>
     <dt>Kelurahan/desa</dt><dd>{{ p.kelurahan_nama|default:"-" }}</dd>
@@ -47,31 +47,36 @@
   </section>
 
   {% if bisa_perbaiki %}<section class="kartu"><div class="kartu-kepala"><div><h2>Kirim permohonan</h2><p>Setelah dikirim, permohonan tidak bisa diubah kecuali petugas meminta perbaikan.</p></div></div>
-  {% if kekurangan %}<div class="peringatan"><b>Belum bisa dikirim</b>{% for k in kekurangan %}{{ k }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>{% endif %}
-  <form method="post" action="{% url 'perizinan:kirim' p.nomor_registrasi %}">{% csrf_token %}<button class="aksen" {% if kekurangan %}disabled aria-disabled="true"{% endif %}>Kirim permohonan</button></form></section>{% endif %}
+  {% if kekurangan %}<div class="peringatan"><b>{% include "ikon/triangle-alert.svg" %}Belum bisa dikirim</b>{% for k in kekurangan %}{{ k }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>{% endif %}
+  <form method="post" action="{% url 'perizinan:kirim' p.nomor_registrasi %}">{% csrf_token %}<button class="aksen" {% if kekurangan %}disabled aria-disabled="true"{% endif %}>{% include "ikon/send.svg" %}Kirim permohonan</button></form></section>{% endif %}
 
-  {% if aksi %}<section class="kartu"><div class="kartu-kepala"><div><h2>Verifikasi administrasi</h2><p>Tandai semua dokumen Sesuai sebelum {% if p.jenis_izin.perlu_kajian_teknis %}meneruskan ke instansi teknis{% else %}menyetujui{% endif %}. Pemohon membaca catatan Anda.</p></div></div>
+  {% if aksi %}<section class="kartu"><div class="kartu-kepala"><div><h2>Verifikasi kelengkapan administrasi</h2><p>Tandai semua dokumen Sesuai sebelum {% if p.jenis_izin.perlu_kajian_teknis %}meneruskan berkas dan permintaan kajian teknis ke Dinas PUPR{% else %}meneruskan ke Kepala Dinas{% endif %}. Bila tidak lengkap, kembalikan ke pemohon dengan catatan.</p></div></div>
   <form method="post" action="{% url 'perizinan:aksi' p.nomor_registrasi %}">{% csrf_token %}
   {% if Aksi.TERUSKAN in aksi %}{{ form_teruskan.as_div }}{% endif %}
   <div><label for="catatan">Catatan</label><textarea id="catatan" name="catatan" rows="2" aria-describedby="catatan-bantu"></textarea><span class="helptext" id="catatan-bantu">Wajib diisi bila meminta perbaikan atau menolak.</span></div>
-  <div class="deret">{% for a in aksi %}<button name="aksi" value="{{ a.value }}" class="{% if a.value == 'tolak' %}bahaya{% elif a.value == 'minta_perbaikan' %}garis{% else %}aksen{% endif %}">{{ a.label }}</button>{% endfor %}</div></form>
+  <div class="deret">{% for a in aksi %}<button name="aksi" value="{{ a.value }}" class="{% if a.value == 'tolak' %}bahaya{% elif a.value == 'minta_perbaikan' %}garis{% else %}aksen{% endif %}">{% if a.value == 'tolak' or a.value == 'tidak_memenuhi' %}{% include "ikon/circle-x.svg" %}{% elif a.value == 'minta_perbaikan' %}{% include "ikon/undo-2.svg" %}{% elif a.value == 'teruskan' %}{% include "ikon/forward.svg" %}{% elif a.value == 'kirim' %}{% include "ikon/send.svg" %}{% elif a.value == 'terbit' %}{% include "ikon/stamp.svg" %}{% else %}{% include "ikon/check.svg" %}{% endif %}{{ a.label }}</button>{% endfor %}</div></form>
   </section>{% endif %}
 
-  {% if bisa_nilai %}<section class="kartu"><div class="kartu-kepala"><div><h2>Penilaian teknis {{ user.instansi }}</h2><p>Memenuhi: permohonan disetujui. Tidak memenuhi: permohonan ditolak dengan alasan Anda.</p></div></div>
-  <form method="post" enctype="multipart/form-data" action="{% url 'perizinan:nilai' p.nomor_registrasi %}">{% csrf_token %}{{ form_nilai.as_div }}<button class="aksen">Simpan penilaian</button></form></section>{% endif %}
+  {% if bisa_nilai and form_nilai %}<section class="kartu"><div class="kartu-kepala"><div>{% if tahap_nilai == 'tata_ruang' %}<h2>Verifikasi tata ruang (RTRW) · {{ user.instansi }}</h2><p>Sesuai: surat permohonan Pertimbangan Teknis Pertanahan (PTP) dikirim ke Kantah ATR/BPN. Perlu revisi: dikembalikan ke pemohon untuk merevisi rencana lokasi. Tidak sesuai: permohonan ditolak dengan alasan Anda.</p>{% else %}<h2>Pertimbangan Teknis Pertanahan · {{ user.instansi }}</h2><p>Sampaikan hasil kajian PTP ke DPMPTSP. Hasil diteruskan ke Kepala Dinas untuk validasi akhir dan tanda tangan elektronik.</p>{% endif %}</div></div>
+  <form method="post" enctype="multipart/form-data" action="{% url 'perizinan:nilai' p.nomor_registrasi %}">{% csrf_token %}{{ form_nilai.as_div }}<button class="aksen">{% if tahap_nilai == 'tata_ruang' %}{% include "ikon/save.svg" %}Simpan penilaian{% else %}{% include "ikon/send.svg" %}Sampaikan hasil PTP{% endif %}</button></form></section>{% endif %}
 
-  {% if bisa_terbit %}<section class="kartu"><div class="kartu-kepala"><div><h2>Terbitkan izin</h2><p>Nomor izin dibuat otomatis. Sistem membuat dokumen izin dengan kode QR untuk cek keaslian.</p></div></div>
-  <form method="post" enctype="multipart/form-data" action="{% url 'perizinan:terbit' p.nomor_registrasi %}">{% csrf_token %}{{ form_terbit.as_div }}<button class="aksen">Terbitkan izin</button></form></section>{% endif %}
+  {% if bisa_validasi %}<section class="kartu"><div class="kartu-kepala"><div><h2>Validasi akhir dan TTE</h2><p>Periksa hasil verifikasi administrasi, kajian tata ruang, dan Pertimbangan Teknis Pertanahan. Setelah ditandatangani, nomor izin dibuat otomatis dan Surat Izin Non-Berusaha ber-QR bisa diunduh pemohon.</p></div></div>
+  {% for n in penilaian %}{% if n.tahap == 'pertanahan' and n.hasil != 'memenuhi' %}<div class="peringatan" role="note"><b>{% include "ikon/triangle-alert.svg" %}Hasil PTP: {{ n.get_hasil_display|lower }}</b>{{ n.rekomendasi }}</div>{% endif %}{% endfor %}
+  <form method="post" enctype="multipart/form-data" action="{% url 'perizinan:terbit' p.nomor_registrasi %}">{% csrf_token %}{{ form_terbit.as_div }}<button class="aksen">{% include "ikon/stamp.svg" %}Validasi dan tandatangani</button></form>
+  <form method="post" action="{% url 'perizinan:aksi' p.nomor_registrasi %}" style="margin-top:16px">{% csrf_token %}
+  <div><label for="catatan-tolak">Alasan penolakan</label><textarea id="catatan-tolak" name="catatan" rows="2" required></textarea></div>
+  <button class="bahaya" name="aksi" value="tolak">{% include "ikon/circle-x.svg" %}Tolak permohonan</button></form>
+  </section>{% endif %}
 </div>
 
 <aside class="tumpuk">
   {% if izin_terbit %}<section class="kartu"><div class="kartu-kepala"><h2>Izin terbit</h2><span class="cap terbit">{% include "ikon/circle-check.svg" %}Terbit</span></div>
-  <dl class="data"><dt>Nomor izin</dt><dd class="kode">{{ izin_terbit.nomor_izin }}</dd><dt>Tanggal</dt><dd>{{ izin_terbit.tanggal_terbit|date:"j F Y" }}</dd><dt>Dokumen</dt><dd>{% if izin_terbit.berkas_ttd %}Bertanda tangan{% else %}Dibuat sistem (ber-QR){% endif %}</dd><dt>Cek keaslian</dt><dd><a href="{% url 'perizinan:verifikasi_izin' izin_terbit.kode_verifikasi %}">Halaman verifikasi</a></dd></dl>
+  <dl class="data"><dt>Nomor izin</dt><dd class="kode">{{ izin_terbit.nomor_izin }}</dd><dt>Tanggal</dt><dd>{{ izin_terbit.tanggal_terbit|date:"j F Y" }}</dd>{% if izin_terbit.ditandatangani_oleh %}<dt>TTE</dt><dd>{{ izin_terbit.ditandatangani_oleh.nama }}</dd>{% endif %}<dt>Dokumen</dt><dd>{% if izin_terbit.berkas_ttd %}Bertanda tangan (unggahan){% else %}Dibuat sistem (ber-QR){% endif %}</dd><dt>Cek keaslian</dt><dd><a href="{% url 'perizinan:verifikasi_izin' izin_terbit.kode_verifikasi %}">Halaman verifikasi</a></dd></dl>
   {% if bisa_ganti_izin %}<form method="post" enctype="multipart/form-data" action="{% url 'perizinan:ganti_dokumen_izin' p.nomor_registrasi %}" style="margin-top:16px">{% csrf_token %}{{ form_ganti_izin.as_div }}<button class="garis kecil">{% include "ikon/upload.svg" %}Unggah</button></form>{% endif %}
   </section>{% endif %}
 
-  {% if penilaian %}<section class="kartu"><div class="kartu-kepala"><h2>Penilaian teknis</h2></div>
-  {% for n in penilaian %}<div style="margin-bottom:12px"><span class="lencana {% if n.hasil == 'memenuhi' %}sesuai{% else %}tidak_sesuai{% endif %}">{{ n.get_hasil_display }}</span> <b>{{ n.instansi }}</b><br><span class="redup kecil">{{ n.penilai.nama }} · {{ n.waktu|date:"j M Y, H.i" }}</span><div class="catatan">{{ n.rekomendasi }}</div>{% if n.berkas %}{% url 'perizinan:unduh_rekomendasi' p.nomor_registrasi n.pk as url_rek %}<small>{% include "_berkas.html" with url=url_rek berkas=n.berkas judul="Berkas rekomendasi" %}</small>{% endif %}</div>{% endfor %}
+  {% if penilaian %}<section class="kartu"><div class="kartu-kepala"><h2>Kajian teknis</h2></div>
+  {% for n in penilaian %}<div style="margin-bottom:12px"><span class="redup kecil">{{ n.get_tahap_display }}</span><br><span class="lencana {% if n.hasil == 'memenuhi' %}sesuai{% elif n.hasil == 'revisi' %}perlu_perbaikan{% else %}tidak_sesuai{% endif %}">{{ n.get_hasil_display }}</span> <b>{{ n.instansi }}</b><br><span class="redup kecil">{{ n.penilai.nama }} · {{ n.waktu|date:"j M Y, H.i" }}</span><div class="catatan">{{ n.rekomendasi }}</div>{% if n.berkas %}{% url 'perizinan:unduh_rekomendasi' p.nomor_registrasi n.pk as url_rek %}<small>{% include "_berkas.html" with url=url_rek berkas=n.berkas judul="Berkas kajian" %}</small>{% endif %}</div>{% endfor %}
   </section>{% endif %}
 
   <section class="kartu"><div class="kartu-kepala"><h2>Pemohon</h2></div><dl class="data">
@@ -79,11 +84,11 @@
   {% if p.pemohon.nik %}<dt>NIK</dt><dd class="kode">{{ p.pemohon.nik }}</dd>{% endif %}
   {% if p.pemohon.npwp %}<dt>NPWP</dt><dd class="kode">{{ p.pemohon.npwp }}</dd>{% endif %}
   {% if p.pemohon.nib %}<dt>NIB</dt><dd><span class="kode">{{ p.pemohon.nib }}</span>{% if p.pemohon.bukti_nib %}<br><span class="kecil">Bukti NIB: {% url 'perizinan:unduh_nib' p.pemohon_id as url_nib %}{% include "_berkas.html" with url=url_nib berkas=p.pemohon.bukti_nib judul="Bukti NIB" %}</span>{% endif %}</dd>{% endif %}
-  {% if p.instansi_penilai %}<dt>Instansi teknis</dt><dd>{{ p.instansi_penilai.nama }}</dd>{% endif %}
+  {% if p.instansi_penilai %}<dt>Instansi teknis terakhir</dt><dd>{{ p.instansi_penilai.nama }}</dd>{% endif %}
   </dl></section>
 
   <section class="kartu"><div class="kartu-kepala"><h2>Aktivitas</h2></div>
-  {% if riwayat %}<ol class="aktivitas">{% for r in riwayat reversed %}<li><span class="avatar kecil" aria-hidden="true">{{ r.verifikator.nama|slice:":1"|upper }}</span><div><b>{{ r.verifikator.nama }}</b> <span class="redup">{{ r.get_aksi_display|lower }}</span><br><span class="redup kecil">{{ r.waktu|date:"j M Y, H.i" }}</span>{% if r.catatan %}<div class="catatan">{{ r.catatan }}</div>{% endif %}</div></li>{% endfor %}</ol>
+  {% if riwayat %}<ol class="aktivitas">{% for r in riwayat reversed %}<li><span class="avatar kecil" aria-hidden="true">{{ r.verifikator.nama|slice:":1"|upper }}</span><div><b>{{ r.verifikator.nama }}</b> <span class="redup">· {{ r.get_aksi_display }}</span><br><span class="redup kecil">{{ r.waktu|date:"j M Y, H.i" }}</span>{% if r.catatan %}<div class="catatan">{{ r.catatan }}</div>{% endif %}</div></li>{% endfor %}</ol>
   {% else %}<p class="redup" style="margin:0">Belum ada aktivitas. Kirim permohonan untuk memulai pemeriksaan.</p>{% endif %}</section>
 </aside>
 </div>

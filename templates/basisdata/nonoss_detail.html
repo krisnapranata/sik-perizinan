@@ -2,10 +2,10 @@
 {% block isi %}
 <div class="kepala">
   <div><h1>{{ i.jenis.nama }}</h1>
-  <div class="deret" style="margin-top:10px"><span class="lencana {{ i.status }}">{{ i.get_status_display }}</span><span class="chip kode">{{ i.nomor_izin|default:"Belum bernomor" }}</span>{% if i.permohonan %}<span class="chip">Dari permohonan online</span>{% endif %}</div></div>
+  <div class="deret" style="margin-top:10px"><span class="lencana {{ i.status }}">{{ i.get_status_display }}</span><span class="chip kode">{{ i.nomor_izin|default:"Belum bernomor" }}</span>{% if i.permohonan %}<span class="chip">{% include "ikon/globe.svg" %}Dari permohonan online</span>{% endif %}</div></div>
   <div class="deret">
     {% if i.dokumen %}{% url 'basisdata:nonoss_dokumen' i.pk as url_dok %}<a class="tombol garis" href="{{ url_dok }}">{% include "ikon/download.svg" %}Unduh</a>{% if pratinjau %}<a class="tombol garis" href="{{ url_dok }}?tampil=1" data-pratinjau="{{ pratinjau }}" data-judul="Dokumen {{ i }}" data-unduh="{{ url_dok }}">{% include "ikon/eye.svg" %}Lihat dokumen</a>{% endif %}{% endif %}
-    {% if bisa_kelola %}<a class="tombol aksen" href="{% url 'basisdata:nonoss_ubah' i.pk %}">Ubah</a>{% endif %}
+    {% if bisa_kelola %}<a class="tombol aksen" href="{% url 'basisdata:nonoss_ubah' i.pk %}">{% include "ikon/pencil.svg" %}Ubah</a>{% endif %}
   </div>
 </div>
 <div class="kisi kisi-detail">

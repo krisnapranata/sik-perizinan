@@ -21,7 +21,7 @@
     <a class="navi" href="{% url 'perizinan:dasbor' %}" {% if u == 'dasbor' and request.resolver_match.app_name == 'perizinan' %}aria-current="page"{% endif %}>{% include "ikon/layout-dashboard.svg" %}Dashboard</a>{% endif %}
     {% if user.pemeriksa %}
       <a class="navi" href="{% url 'perizinan:antrean' %}" {% if u == 'antrean' %}aria-current="page"{% endif %}>{% include "ikon/inbox.svg" %}Antrean saya{% if jumlah_antrean %}<span class="jumlah">{{ jumlah_antrean }}</span>{% endif %}</a>
-      <a class="navi" href="{% url 'perizinan:daftar' %}" {% if u == 'daftar' or u == 'detail' %}aria-current="page"{% endif %}>{% include "ikon/files.svg" %}{% if user.petugas %}Semua permohonan{% else %}Permohonan diteruskan{% endif %}</a>
+      <a class="navi" href="{% url 'perizinan:daftar' %}" {% if u == 'daftar' or u == 'detail' %}aria-current="page"{% endif %}>{% include "ikon/files.svg" %}{% if user.petugas %}Semua permohonan{% elif user.pimpinan %}Permohonan untuk validasi{% else %}Permohonan diteruskan{% endif %}</a>
     {% endif %}
     {% if user.petugas %}
       <a class="navi" href="{% url 'akun:loket' %}" {% if u == 'loket' or u == 'loket_pemohon' or u == 'loket_daftar' %}aria-current="page"{% endif %}>{% include "ikon/store.svg" %}Layanan berbantuan</a>
@@ -33,20 +33,20 @@
     {% if user.is_superuser or user.petugas %}
       <div class="grup">Database Perizinan</div>
       <a class="navi" href="{% url 'basisdata:oss_daftar' %}" {% if u == 'oss_daftar' or u == 'oss_detail' or u == 'usaha_detail' %}aria-current="page"{% endif %}>{% include "ikon/store.svg" %}Berusaha (OSS-RBA)</a>
-      <a class="navi" href="{% url 'basisdata:nonoss_daftar' %}" {% if u == 'nonoss_daftar' or u == 'nonoss_detail' or u == 'nonoss_tambah' or u == 'nonoss_ubah' %}aria-current="page"{% endif %}>{% include "ikon/files.svg" %}Nonberusaha</a>
+      <a class="navi" href="{% url 'basisdata:nonoss_daftar' %}" {% if u == 'nonoss_daftar' or u == 'nonoss_detail' or u == 'nonoss_tambah' or u == 'nonoss_ubah' %}aria-current="page"{% endif %}>{% include "ikon/file-check.svg" %}Nonberusaha</a>
       <a class="navi" href="{% url 'basisdata:oss_impor' %}" {% if u == 'oss_impor' or u == 'oss_impor_hasil' %}aria-current="page"{% endif %}>{% include "ikon/upload.svg" %}Impor OSS</a>
     {% endif %}
     <div class="grup">Analitik</div>
     <a class="navi" href="{% url 'basisdata:statistik' %}" {% if u == 'statistik' %}aria-current="page"{% endif %}>{% include "ikon/chart-column.svg" %}Data dan analisis</a>
     {% if user.petugas or user.peran == 'pimpinan' or user.is_staff %}
-      <a class="navi" href="{% url 'laporan:dasbor' %}" {% if request.resolver_match.app_name == 'laporan' %}aria-current="page"{% endif %}>{% include "ikon/file-text.svg" %}Laporan layanan</a>{% endif %}
+      <a class="navi" href="{% url 'laporan:dasbor' %}" {% if request.resolver_match.app_name == 'laporan' %}aria-current="page"{% endif %}>{% include "ikon/chart-pie.svg" %}Laporan layanan</a>{% endif %}
     <div class="grup">Lainnya</div>
-    <a class="navi" href="{% url 'perizinan:katalog' %}" {% if u == 'katalog' or u == 'katalog_detail' %}aria-current="page"{% endif %}>{% include "ikon/file-text.svg" %}Jenis izin dan syarat</a>
-    <a class="navi" href="{% url 'investasi:daftar' %}" {% if request.resolver_match.app_name == 'investasi' %}aria-current="page"{% endif %}>{% include "ikon/chart-column.svg" %}Potensi investasi</a>
+    <a class="navi" href="{% url 'perizinan:katalog' %}" {% if u == 'katalog' or u == 'katalog_detail' %}aria-current="page"{% endif %}>{% include "ikon/clipboard-list.svg" %}Jenis izin dan syarat</a>
+    <a class="navi" href="{% url 'investasi:daftar' %}" {% if request.resolver_match.app_name == 'investasi' %}aria-current="page"{% endif %}>{% include "ikon/map-pin.svg" %}Potensi investasi</a>
     <a class="navi" href="{% url 'perizinan:cek_status' %}" {% if u == 'cek_status' %}aria-current="page"{% endif %}>{% include "ikon/search.svg" %}Cek status</a>
-    <a class="navi" href="{% url 'akun:ganti_password' %}" {% if u == 'ganti_password' %}aria-current="page"{% endif %}>{% include "ikon/user.svg" %}Ganti password</a>
-    {% if user.is_superuser or user.peran == 'admin' %}<a class="navi" href="{% url 'panduan' %}" {% if u == 'panduan' %}aria-current="page"{% endif %}>{% include "ikon/file-text.svg" %}Panduan aplikasi</a>{% endif %}
-    {% if user.is_staff %}<a class="navi" href="{% url 'admin:akun_user_impor' %}">{% include "ikon/upload.svg" %}Impor pengguna</a>
+    <a class="navi" href="{% url 'akun:ganti_password' %}" {% if u == 'ganti_password' %}aria-current="page"{% endif %}>{% include "ikon/key-round.svg" %}Ganti password</a>
+    {% if user.is_superuser or user.peran == 'admin' %}<a class="navi" href="{% url 'panduan' %}" {% if u == 'panduan' %}aria-current="page"{% endif %}>{% include "ikon/book-open.svg" %}Panduan aplikasi</a>{% endif %}
+    {% if user.is_staff %}<a class="navi" href="{% url 'admin:akun_user_impor' %}">{% include "ikon/users.svg" %}Impor pengguna</a>
     <a class="navi" href="{% url 'admin:index' %}">{% include "ikon/settings.svg" %}Pengaturan sistem</a>{% endif %}
     <div class="sisi-bawah">
       <span class="avatar" aria-hidden="true">{{ user.nama|slice:":1"|upper }}</span>
@@ -67,12 +67,12 @@
   <header class="publik-atas">
     <a class="merek" href="{% url 'beranda' %}" style="padding:0"><span class="merek-tanda" aria-hidden="true">PL</span><span><b>PANDU LOTIM</b><small>DPMPTSP Lombok Timur</small></span></a>
     <nav aria-label="Menu utama">
-      <a href="{% url 'perizinan:katalog' %}">Layanan izin</a>
-      <a href="{% url 'basisdata:statistik' %}">Data perizinan</a>
-      <a href="{% url 'investasi:daftar' %}">Investasi</a>
-      <a href="{% url 'perizinan:cek_status' %}">Cek status</a>
-      <a href="{% url 'akun:masuk' %}">Masuk</a>
-      <a class="tombol kecil" href="{% url 'akun:daftar' %}">Daftar</a>
+      <a href="{% url 'perizinan:katalog' %}">{% include "ikon/clipboard-list.svg" %}Layanan izin</a>
+      <a href="{% url 'basisdata:statistik' %}">{% include "ikon/chart-column.svg" %}Data perizinan</a>
+      <a href="{% url 'investasi:daftar' %}">{% include "ikon/map-pin.svg" %}Investasi</a>
+      <a href="{% url 'perizinan:cek_status' %}">{% include "ikon/search.svg" %}Cek status</a>
+      <a href="{% url 'akun:masuk' %}">{% include "ikon/log-in.svg" %}Masuk</a>
+      <a class="tombol kecil" href="{% url 'akun:daftar' %}">{% include "ikon/user-plus.svg" %}Daftar</a>
       <button class="tombol-ikon" id="ganti-tema" aria-label="Ganti tema terang atau gelap"><span class="tema-gelap">{% include "ikon/moon.svg" %}</span><span class="tema-terang">{% include "ikon/sun.svg" %}</span></button>
     </nav>
   </header>

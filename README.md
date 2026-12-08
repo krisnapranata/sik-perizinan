@@ -24,6 +24,7 @@ Browser ──HTTPS 443──> Nginx Proxy Manager ──> sik_nginx :80 (host 8
 - [Cadangan](#cadangan)
 - [Catatan keamanan](#catatan-keamanan)
 - Panduan email pengirim (SMTP): [docs/PANDUAN_EMAIL.md](docs/PANDUAN_EMAIL.md)
+- Panduan akun demo (daftar akun, alur per peran, reset): [docs/AKUN_DEMO.md](docs/AKUN_DEMO.md)
 
 ## Struktur
 
@@ -124,25 +125,48 @@ lengkap, termasuk pemakaian di server: **[Data demo: buat, reset, hapus](#data-d
 | --- | --- | --- |
 | `pemohon@sik.test` | `demo123` | Pemohon |
 | `petugas@sik.test` | `demo123` | Petugas DPMPTSP (front office dan verifikator) |
-| `pupr@sik.test` | `demo123` | Instansi Teknis (Dinas PUPR) |
-| `pimpinan@sik.test` | `demo123` | Pimpinan (dashboard dan laporan) |
+| `pupr@sik.test` | `demo123` | Instansi Teknis (Dinas PUPR: verifikasi tata ruang) |
+| `atrbpn@sik.test` | `demo123` | Instansi Teknis (Kantah ATR/BPN: Pertimbangan Teknis Pertanahan) |
+| `pimpinan@sik.test` | `demo123` | Pimpinan / Kepala Dinas (validasi akhir dan TTE, laporan) |
 | `admin@sik.test` | `demo123` | Admin Sistem (panel admin) |
 
-### Mencoba alur sampai izin terbit (PRD 6.4)
+Panduan lengkap per peran, cabang alur, dan pemecahan masalah: [docs/AKUN_DEMO.md](docs/AKUN_DEMO.md).
 
-Buka `http://localhost:8000/akun/masuk/`. Untuk berganti akun, klik ikon keluar di pojok kiri
-bawah sidebar.
+### Mencoba alur sampai izin terbit
 
-1. **Petugas** (`petugas@sik.test`): buka **Antrean saya**, pilih permohonan, tandai setiap
-   dokumen **Sesuai** (atau **Tidak sesuai** dengan catatan, lalu **Minta perbaikan**).
-   Jenis izin yang perlu kajian teknis: **Teruskan ke instansi teknis**. Yang tidak: **Setujui**.
-2. **Instansi teknis** (`pupr@sik.test`): buka permohonan dari **Antrean saya**, pilih hasil
-   **Memenuhi** (permohonan disetujui) atau **Tidak memenuhi** (ditolak), isi rekomendasi.
-3. **Petugas**: buka permohonan yang **Disetujui**, klik **Terbitkan izin**. Nomor izin dibuat
-   otomatis (format `FORMAT_NOMOR_IZIN` di `.env`) dan dokumen izin ber-QR dibuat sistem. Pindaian
-   yang sudah ditandatangani bisa diunggah sesudahnya.
-4. **Pemohon**: izin tampil terbit dan dokumennya bisa diunduh. QR di dokumen membuka halaman
-   `/verifikasi/<kode>/` untuk cek keaslian. Izin yang terbit otomatis masuk Database NonOSS.
+Alurnya mengikuti [`alur-proses-perizinan.md`](alur-proses-perizinan.md). Buka
+`http://localhost:8000/akun/masuk/`. Untuk berganti akun, klik ikon keluar di pojok kiri bawah sidebar.
+
+1. **Petugas DPMPTSP** (`petugas@sik.test`): buka **Antrean saya**, pilih permohonan, tandai setiap
+   dokumen **Sesuai** (atau **Tidak sesuai** dengan catatan, lalu **Minta perbaikan**: berkas kembali
+   ke pemohon). Bila lengkap: **Lengkap, teruskan ke Dinas PUPR**.
+2. **Dinas PUPR** (`pupr@sik.test`): verifikasi kesesuaian tata ruang (RTRW). **Sesuai**: surat
+   permohonan PTP diteruskan ke Kantah ATR/BPN (bisa melampirkan suratnya). **Perlu revisi rencana
+   lokasi**: kembali ke pemohon. **Tidak sesuai**: ditolak.
+3. **Kantah ATR/BPN** (`atrbpn@sik.test`): isi hasil Pertimbangan Teknis Pertanahan, klik
+   **Sampaikan hasil PTP**. Permohonan masuk antrean Kepala Dinas.
+4. **Kepala Dinas** (`pimpinan@sik.test`): periksa hasil kajian, centang pernyataan, klik
+   **Validasi dan tandatangani** (atau **Tolak permohonan** dengan alasan). Nomor izin dibuat
+   otomatis (format `FORMAT_NOMOR_IZIN` di `.env`); dokumen ber-QR mencantumkan nama dan NIP
+   penandatangan. Sertifikat BSrE belum terhubung: dokumen dari aplikasi TTE lain bisa diunggah.
+5. **Pemohon**: izin tampil terbit dan Surat Izin Non-Berusaha bisa diunduh. QR di dokumen membuka
+   halaman `/verifikasi/<kode>/` untuk cek keaslian. Izin yang terbit otomatis masuk Database NonOSS.
+
+Jenis izin tanpa kajian teknis langsung diteruskan petugas ke Kepala Dinas. Kantah ATR/BPN bawaan
+per jenis izin diatur di **Pengaturan sistem → Jenis izin**.
+
+### Uji otomatis
+
+```bash
+python manage.py test                       # uji unit dan integrasi (tanpa browser)
+pip install -r requirements-dev.txt         # sekali saja: Playwright
+SIK_E2E=1 python manage.py test e2e         # uji end-to-end di browser (Chrome terpasang)
+SIK_E2E=1 SIK_E2E_TAMPIL=1 python manage.py test e2e   # sambil melihat browsernya
+```
+
+Uji E2E (`e2e/test_alur_perizinan.py`) menjalankan setiap peran di jendela browser sendiri: alur
+lengkap sampai pemohon mengunduh izin, cabang perbaikan dan revisi rencana lokasi, penolakan PUPR,
+dan penolakan Kepala Dinas. Tangkapan layar uji yang gagal tersimpan di `e2e/hasil/`.
 
 Pendaftaran mandiri memakai **kode OTP 6 digit** yang dikirim ke email (berlaku 15 menit, maksimal
 5 kali salah). Selama `EMAIL_HOST` kosong, email (OTP, notifikasi status) hanya tercetak di
@@ -171,8 +195,9 @@ tiga pilihan:
 
 ### Isi data demo
 
-- Lima akun: `pemohon@sik.test`, `petugas@sik.test`, `pupr@sik.test` (Instansi Teknis, Dinas PUPR),
-  `pimpinan@sik.test`, dan `admin@sik.test` (Admin Sistem).
+- Enam akun: `pemohon@sik.test`, `petugas@sik.test`, `pupr@sik.test` (Instansi Teknis, Dinas PUPR),
+  `atrbpn@sik.test` (Instansi Teknis, Kantah ATR/BPN), `pimpinan@sik.test` (Kepala Dinas), dan
+  `admin@sik.test` (Admin Sistem).
 - Satu permohonan KKPR Nonberusaha contoh milik `pemohon@sik.test`, lengkap dengan dokumen syarat,
   berstatus *Diajukan* (siap diverifikasi petugas).
 - Tiga contoh potensi investasi bertanda "(contoh)" (Sembalun, Labuhan Haji, Jerowaru) untuk mencoba peta.
@@ -200,7 +225,7 @@ Mengembalikan data demo ke keadaan awal, misalnya setelah latihan agar presentas
 ### Hapus (`--hapus`)
 
 Membuang permohonan contoh dan contoh investasi (sama seperti langkah 1–2 reset), lalu **menonaktifkan**
-kelima akun demo. Jalankan sebelum go-live atau setelah presentasi. Akun tidak dihapus karena log audit
+keenam akun demo. Jalankan sebelum go-live atau setelah presentasi. Akun tidak dihapus karena log audit
 merujuk ke akun itu; `--reset` mengaktifkannya kembali.
 
 ### Konfirmasi

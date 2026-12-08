@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block judul %}Dashboard{% endblock %}
 {% block isi %}
 <div class="kepala">
-  <div><h1>Selamat datang, {{ user.nama }}</h1><p>{% if user.petugas %}Ringkasan permohonan yang perlu Anda verifikasi atau terbitkan.{% elif user.pemeriksa %}Permohonan yang diteruskan ke {{ user.instansi }} untuk penilaian teknis.{% else %}Pantau semua permohonan izin Anda di sini.{% endif %}</p></div>
+  <div><h1>Selamat datang, {{ user.nama }}</h1><p>{% if user.petugas %}Ringkasan permohonan yang perlu Anda verifikasi kelengkapannya.{% elif user.pimpinan %}Permohonan yang menunggu validasi akhir dan tanda tangan elektronik Anda.{% elif user.pemeriksa %}Permohonan yang diteruskan ke {{ user.instansi }} untuk kajian teknis.{% else %}Pantau semua permohonan izin Anda di sini.{% endif %}</p></div>
   <div class="deret">
     {% if user.petugas %}<a class="tombol garis" href="{% url 'akun:loket' %}">{% include "ikon/store.svg" %}Layanan berbantuan</a>{% endif %}
     {% if user.pemeriksa %}<a class="tombol aksen" href="{% url 'perizinan:antrean' %}">{% include "ikon/inbox.svg" %}Buka antrean</a>
@@ -38,20 +38,20 @@
 </div>
 
 <section class="kartu tanpa-isi jeda">
-  <div class="kartu-kepala"><div><h2>Aktivitas terbaru</h2><p>Berkas yang terakhir berubah</p></div><a class="tombol garis kecil" href="{% url 'perizinan:daftar' %}">Lihat semua</a></div>
+  <div class="kartu-kepala"><div><h2>Aktivitas terbaru</h2><p>Berkas yang terakhir berubah</p></div><a class="tombol garis kecil" href="{% url 'perizinan:daftar' %}">Lihat semua{% include "ikon/arrow-right.svg" %}</a></div>
   {% include "perizinan/_tabel.html" with halaman=d.terbaru kosong="Belum ada berkas." %}
 </section>
 
 {% else %}
 <section class="jeda">
-  <div class="kartu-kepala"><div><h2>Permohonan saya</h2></div>{% if d.milik %}<a class="tombol garis kecil" href="{% url 'perizinan:daftar' %}">Lihat semua</a>{% endif %}</div>
+  <div class="kartu-kepala"><div><h2>Permohonan saya</h2></div>{% if d.milik %}<a class="tombol garis kecil" href="{% url 'perizinan:daftar' %}">Lihat semua{% include "ikon/arrow-right.svg" %}</a>{% endif %}</div>
   {% if d.milik %}<div class="daftar-kartu">
   {% for m in d.milik %}<a class="kartu-p" href="{% url 'perizinan:detail' m.p.nomor_registrasi %}">
     <div class="atas-p"><div><h3>{{ m.p.jenis_izin.nama }}</h3><span class="kode redup kecil">{{ m.p.nomor_registrasi }}</span></div><span class="lencana {{ m.p.status }}">{{ m.p.get_status_display }}</span></div>
         <div class="maju{% if m.p.status == 'ditolak' or m.p.status == 'perlu_perbaikan' %} coret{% endif %}" role="progressbar" aria-valuenow="{{ m.kemajuan }}" aria-valuemin="0" aria-valuemax="100" aria-label="Kemajuan"><i style="width:{% if m.kemajuan %}{{ m.kemajuan }}{% else %}4{% endif %}%"></i></div>
     <span class="redup kecil">Diperbarui {{ m.p.diperbarui_pada|date:"j M Y, H.i" }}</span>
   </a>{% endfor %}</div>
-  {% else %}<div class="kartu kosong">{% include "ikon/file-text.svg" %}<p>Belum ada permohonan.</p>{% if user.peran == 'pemohon' %}<a class="tombol aksen" href="{% url 'perizinan:baru' %}">Ajukan izin pertama Anda</a>{% endif %}</div>{% endif %}
+  {% else %}<div class="kartu kosong">{% include "ikon/file-text.svg" %}<p>Belum ada permohonan.</p>{% if user.peran == 'pemohon' %}<a class="tombol aksen" href="{% url 'perizinan:baru' %}">{% include "ikon/plus.svg" %}Ajukan izin pertama Anda</a>{% endif %}</div>{% endif %}
 </section>
 {% endif %}
 {% endblock %}

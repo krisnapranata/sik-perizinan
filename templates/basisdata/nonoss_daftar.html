@@ -20,7 +20,7 @@
   <div><label for="f-jenis">Jenis izin</label><select id="f-jenis" name="jenis"><option value="">Semua</option>{% for j in pilihan.jenis %}<option value="{{ j.pk }}" {% if aktif.jenis == j.pk|stringformat:"s" %}selected{% endif %}>{{ j.nama }}</option>{% endfor %}</select></div>
   <div><label for="f-kec">Kecamatan</label><select id="f-kec" name="kecamatan"><option value="">Semua</option>{% for k in pilihan.kecamatan %}<option value="{{ k.pk }}" {% if aktif.kecamatan == k.pk|stringformat:"s" %}selected{% endif %}>{{ k.nama }}</option>{% endfor %}</select></div>
   <div><label for="f-status">Status</label><select id="f-status" name="status"><option value="">Semua</option>{% for k, l in pilihan.status %}<option value="{{ k }}" {% if aktif.status == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
-  <div class="tombol-saring"><button class="aksen">{% include "ikon/search.svg" %}Terapkan</button>{% if aktif %}<a class="tombol garis" href="{% url 'basisdata:nonoss_daftar' %}">Reset</a>{% endif %}</div>
+  <div class="tombol-saring"><button class="aksen">{% include "ikon/search.svg" %}Terapkan</button>{% if aktif %}<a class="tombol garis" href="{% url 'basisdata:nonoss_daftar' %}">{% include "ikon/rotate-ccw.svg" %}Reset</a>{% endif %}</div>
 </form>
 <div class="gulir"><table class="tabel tumpuk-hp">
 <thead><tr><th>Izin</th><th>Pemohon</th><th>Kecamatan</th><th>Status</th><th>Tanggal terbit</th></tr></thead>

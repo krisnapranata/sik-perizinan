@@ -30,6 +30,18 @@ class AksesBerkas(DasarUji):
         services.proses(p, Aksi.TERUSKAN, self.petugas)
         self.assertEqual(self.status_untuk(self.penilai, url), 200)
         self.assertEqual(self.status_untuk(self.penilai_lain, url), 404)
+        self.assertEqual(self.status_untuk(self.penilai_atr, url), 404)
+        self.assertEqual(self.status_untuk(self.pimpinan, url), 404)
+
+    def test_atr_dan_kepala_dinas_melihat_berkas_setelah_tiba_di_tahapnya(self):
+        p = self.di_pertanahan()
+        url = self.url(p)
+        self.assertEqual(self.status_untuk(self.penilai_atr, url), 200)
+        self.assertEqual(self.status_untuk(self.penilai, url), 200)  # PUPR tetap bisa melihat
+        self.assertEqual(self.status_untuk(self.pimpinan, url), 404)
+        self.disetujui(pemohon=self.pemohon_lain)
+        p = self.disetujui()
+        self.assertEqual(self.status_untuk(self.pimpinan, self.url(p)), 200)
 
     def test_draf_tidak_terlihat_oleh_petugas_lain(self):
         p = self.draf()
@@ -101,6 +113,18 @@ class AksesHalaman(DasarUji):
         self.assertEqual(len(self.client.get(url).context["halaman"]), 1)
         self.client.force_login(self.penilai_lain)
         self.assertEqual(len(self.client.get(url).context["halaman"]), 0)
+        self.client.force_login(self.penilai_atr)
+        self.assertEqual(len(self.client.get(url).context["halaman"]), 0)
+        self.client.force_login(self.pimpinan)
+        self.assertEqual(len(self.client.get(url).context["halaman"]), 0)
+        self.di_pertanahan(pemohon=self.pemohon_lain)
+        self.client.force_login(self.penilai_atr)
+        self.assertEqual(len(self.client.get(url).context["halaman"]), 1)
+        self.client.force_login(self.penilai)  # sudah dinilai PUPR, keluar dari antreannya
+        self.assertEqual(len(self.client.get(url).context["halaman"]), 1)
+        self.disetujui(pemohon=self.pemohon_lain)
+        self.client.force_login(self.pimpinan)
+        self.assertEqual(len(self.client.get(url).context["halaman"]), 1)
 
     def test_pemohon_tidak_bisa_membuat_permohonan_atas_nama_orang_lain(self):
         self.client.force_login(self.pemohon.user)
@@ -116,10 +140,25 @@ class AksesHalaman(DasarUji):
         self.assertNotContains(
             self.client.get(reverse("perizinan:detail", args=[p.nomor_registrasi])), "Simpan penilaian"
         )
-        p = self.disetujui(pemohon=self.pemohon_lain)
+        p = self.di_pertanahan(pemohon=self.pemohon_lain)
+        self.client.force_login(self.penilai_atr)
         r = self.client.get(reverse("perizinan:detail", args=[p.nomor_registrasi]))
-        self.assertContains(r, "Terbitkan izin")
-        self.client.post(reverse("perizinan:terbit", args=[p.nomor_registrasi]))
+        self.assertContains(r, "Sampaikan hasil PTP")
+        self.client.post(reverse("perizinan:nilai", args=[p.nomor_registrasi]),
+                         {"hasil": "memenuhi", "rekomendasi": "PTP dapat dipertimbangkan."})
+        p.refresh_from_db()
+        self.assertEqual(p.status, StatusPermohonan.DISETUJUI)
+        # Petugas tidak lagi menerbitkan; itu wewenang Kepala Dinas.
+        self.client.force_login(self.petugas)
+        r = self.client.get(reverse("perizinan:detail", args=[p.nomor_registrasi]))
+        self.assertNotContains(r, "Validasi dan tandatangani")
+        self.client.force_login(self.pimpinan)
+        r = self.client.get(reverse("perizinan:detail", args=[p.nomor_registrasi]))
+        self.assertContains(r, "Validasi dan tandatangani")
+        self.client.post(reverse("perizinan:terbit", args=[p.nomor_registrasi]))  # tanpa centang
+        p.refresh_from_db()
+        self.assertEqual(p.status, StatusPermohonan.DISETUJUI)
+        self.client.post(reverse("perizinan:terbit", args=[p.nomor_registrasi]), {"setuju": "on"})
         p.refresh_from_db()
         self.assertEqual(p.status, StatusPermohonan.TERBIT)
         self.client.force_login(self.pemohon_lain.user)
@@ -186,11 +225,10 @@ class Dasbor(DasarUji):
         self.assertEqual(self.client.get(self.url).status_code, 302)
         self.client.force_login(self.admin_sistem)
         self.assertEqual(self.client.get(self.url).status_code, 403)
-        for pengguna in (self.pemohon.user, self.petugas, self.penilai):
+        for pengguna in (self.pemohon.user, self.petugas, self.penilai, self.penilai_atr,
+                         self.pimpinan):
             self.client.force_login(pengguna)
             self.assertEqual(self.client.get(self.url).status_code, 200)
-        self.client.force_login(self.pimpinan)
-        self.assertEqual(self.client.get(self.url).status_code, 403)
 
     def test_beranda_mengarahkan_ke_dasbor(self):
         self.client.force_login(self.petugas)

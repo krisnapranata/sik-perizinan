@@ -19,10 +19,11 @@ class Laporan(DasarUji):
         self.assertEqual(d["per_jenis"], [("KKPR Nonberusaha", 1)])
         self.assertEqual(
             {v["nama"]: v["total"] for v in d["per_verifikator"]},
-            {"petugas": 2, "pupr": 1},  # teruskan + terbit; penilaian
+            {"petugas": 1, "pupr": 1, "atr": 1, "pimpinan": 1},  # teruskan; RTRW; PTP; TTE
         )
         self.assertEqual(
-            [t[0] for t in d["lama_tahap"]], ["Diajukan", "Penilaian teknis", "Disetujui"]
+            [t[0] for t in d["lama_tahap"]],
+            ["Diajukan", "Verifikasi tata ruang", "Pertimbangan teknis pertanahan", "Validasi akhir"],
         )
         self.assertEqual(d["lama_proses"]["jumlah"], 1)
         self.assertIsNotNone(d["lama_proses"]["rata_hari"])

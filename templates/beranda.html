@@ -8,7 +8,7 @@
   <form class="cek-besar" method="get" action="{% url 'perizinan:cek_status' %}" role="search">
     <label class="sr" for="id_nomor">Nomor registrasi</label>
     <input id="id_nomor" name="nomor" maxlength="24" required placeholder="Masukkan nomor registrasi" autocomplete="off" spellcheck="false">
-    <button class="aksen">Cek status</button>
+    <button class="aksen">{% include "ikon/search.svg" %}Cek status</button>
   </form>
 </div></section>
 <div class="kisi kisi-kpi" style="max-width:1120px;margin:0 auto;padding:0 24px">
@@ -23,4 +23,4 @@
   <div class="kartu"><span class="kpi-ikon">{% include "ikon/store.svg" %}</span><h3>Dibantu di loket</h3><p>Lebih suka datang langsung? Petugas loket mendaftarkan permohonan atas nama Anda.</p></div>
 </div>
 {% endblock %}
-{% block isi %}<div style="text-align:center"><p class="redup">Belum punya akun?</p><div class="deret" style="justify-content:center"><a class="tombol aksen" href="{% url 'akun:daftar' %}">Daftar sebagai pemohon</a><a class="tombol garis" href="{% url 'akun:masuk' %}">Masuk</a></div></div>{% endblock %}
+{% block isi %}<div style="text-align:center"><p class="redup">Belum punya akun?</p><div class="deret" style="justify-content:center"><a class="tombol aksen" href="{% url 'akun:daftar' %}">{% include "ikon/user-plus.svg" %}Daftar sebagai pemohon</a><a class="tombol garis" href="{% url 'akun:masuk' %}">{% include "ikon/log-in.svg" %}Masuk</a></div></div>{% endblock %}

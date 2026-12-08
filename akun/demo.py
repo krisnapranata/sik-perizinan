@@ -3,7 +3,7 @@
 Data demo boleh ada di server production untuk presentasi, jadi semua yang menyentuhnya harus bisa
 membedakannya dari data asli:
 
-- Akun demo = lima email di EMAIL_DEMO (bukan semua @sik.test).
+- Akun demo = enam email di EMAIL_DEMO (bukan semua @sik.test).
 - Permohonan demo = permohonan milik pemohon@sik.test. Izinnya memakai nomor `DEMO-...` dan tidak
   memakai urutan nomor izin resmi, sehingga reset tidak meninggalkan nomor resmi yang bolong.
 - Contoh investasi = nama yang persis ada di NAMA_INVESTASI_CONTOH.
@@ -20,6 +20,7 @@ EMAIL_DEMO = (
     EMAIL_PEMOHON_DEMO,
     "petugas@sik.test",
     "pupr@sik.test",
+    "atrbpn@sik.test",
     "pimpinan@sik.test",
     "admin@sik.test",
 )
