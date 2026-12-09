@@ -161,7 +161,7 @@ p{margin:0 0 10px}
 /* Lencana status */
 .lencana{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;font-size:.78rem;font-weight:600;white-space:nowrap;background:var(--abu-muda);color:var(--teks-2)}
 .lencana::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.lencana.diajukan,.lencana.diproses,.lencana.penilaian_teknis,.lencana.kajian_pertanahan,.lencana.disetujui,.lencana.verifikasi_kasi,.lencana.verifikasi_kabid,.lencana.verifikasi_kadis,.lencana.aktif{background:var(--biru-muda);color:var(--biru)}
+.lencana.diajukan,.lencana.diproses,.lencana.penilaian_teknis,.lencana.kajian_pertanahan,.lencana.tanggapan_pupr,.lencana.disetujui,.lencana.verifikasi_kasi,.lencana.verifikasi_kabid,.lencana.verifikasi_kadis,.lencana.aktif{background:var(--biru-muda);color:var(--biru)}
 .lencana.dikembalikan,.lencana.perlu_perbaikan{background:var(--kuning-muda);color:var(--kuning)}
 .lencana.ditolak,.lencana.dicabut,.lencana.komitmen_ditolak,.lencana.tidak_sesuai,.lencana.coret{background:var(--merah-muda);color:var(--merah)}
 .lencana.terbit,.lencana.sesuai,.lencana.sah{background:var(--hijau-muda);color:var(--hijau)}
@@ -376,3 +376,27 @@ dialog.pratinjau::backdrop{background:rgba(9,11,15,.55);backdrop-filter:blur(3px
 @media(max-width:960px){.panduan{grid-template-columns:minmax(0,1fr)}.panduan-isi{position:static}}
 @media(max-width:700px){.panduan-diagram{overflow-x:auto}.panduan-diagram svg{min-width:620px}.panduan-diagram figcaption{text-align:left}}
 @media print{.sisi,.atas,.panduan-isi,.kepala .tombol{display:none!important}.kerangka{display:block}.panduan{display:block}.kartu{box-shadow:none;break-inside:avoid-page}}
+
+/* Isian data untuk Surat Izin (format PKKPR) di form kajian teknis dan validasi akhir */
+.isian-dokumen{border:1px solid var(--garis);border-radius:var(--r);padding:14px 16px 4px;margin:4px 0 16px;background:var(--permukaan-2)}
+.isian-dokumen legend{font-weight:600;padding:0 6px;font-size:.92rem}
+.isian-dokumen>p{margin:0 0 12px}
+
+/* Surat-menyurat antar-instansi dan cek dokumen per pihak */
+.info{border-radius:var(--r);padding:14px 16px;background:var(--biru-muda);color:var(--teks);border:1px solid color-mix(in srgb,var(--biru) 30%,transparent);margin-bottom:16px}
+.info b{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.info b svg{width:16px;height:16px}
+.surat-baris{padding:10px 0;border-top:1px solid var(--garis)}
+.surat-baris:first-of-type{border-top:0;padding-top:0}
+.dibaca{color:var(--hijau);display:inline-flex;align-items:center;gap:4px}
+.dibaca svg{width:14px;height:14px}
+.belum-dibaca{color:var(--kuning)}
+.cek-pihak{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:55%}
+
+/* Panduan izin: alur tegak dan bagian peran pengguna yang sedang masuk. */
+.langkah.panduan-alur{grid-auto-flow:row;grid-template-columns:1fr;gap:0;margin:8px 0 16px}
+.langkah.panduan-alur li{display:grid;grid-template-columns:32px 1fr;gap:0 12px;text-align:left;padding:0 0 14px}
+.langkah.panduan-alur li::after{top:36px;bottom:2px;left:15px;right:auto;width:2px;height:auto}
+.langkah.panduan-alur .bulat{margin:0;grid-row:span 2;border-color:var(--utama);color:var(--utama)}
+.kartu.bagian-anda{border-color:var(--utama);box-shadow:0 0 0 3px color-mix(in srgb,var(--utama) 18%,transparent)}
+.panduan-isi .lencana{height:18px;font-size:.7rem;padding:0 7px}

@@ -14,6 +14,12 @@ backups/
 .claude/
 # Data uji berisi data usaha asli dari OSS
 Data_Uji_aplikasi.xlsx
+# Contoh Surat Izin asli (berisi data pribadi pemohon): acuan format saja, jangan di-commit.
+format_izin.html
+format_izin.pdf
 
 # Tangkapan layar uji E2E yang gagal
 e2e/hasil/
+
+# Contoh format surat berisi nama dan NIP pejabat asli
+Format_Permohonan_PMTP_ke_PUPR.pdf

@@ -1,0 +1,167 @@
+{% extends "base.html" %}{% block judul %}Panduan izin{% endblock %}{% block lebar %}penuh{% endblock %}
+{% block isi %}
+{# Panduan alur izin untuk semua peran dan pengunjung publik (core.views.panduan_izin). #}
+{# Ubah bersama alur: perizinan/services.py, skill alur-perizinan, docs/AKUN_DEMO.md. #}
+<div class="kepala"><div><h1>Panduan izin: dari permohonan sampai terbit</h1>
+<p>Langkah demi langkah {{ jenis.nama|default:"KKPR Nonberusaha" }} di SIDE SMART untuk pemohon, DPMPTSP, Dinas PUPR, Kantah ATR/BPN, dan Kepala Dinas.</p></div>
+<button type="button" class="tombol garis" onclick="window.print()">{% include "ikon/download.svg" %}Cetak / simpan PDF</button></div>
+
+<div class="panduan">
+<nav class="kartu panduan-isi" aria-label="Daftar isi">
+  <b>Daftar isi</b>
+  <ol>
+    <li><a href="#ringkas">Alur singkat</a></li>
+    <li><a href="#pemohon">Pemohon</a>{% if bagian_anda == "pemohon" %} <span class="lencana sah">Anda</span>{% endif %}</li>
+    <li><a href="#petugas">Petugas DPMPTSP</a>{% if bagian_anda == "petugas" %} <span class="lencana sah">Anda</span>{% endif %}</li>
+    <li><a href="#pupr">Dinas PUPR</a>{% if bagian_anda == "pupr" %} <span class="lencana sah">Anda</span>{% endif %}</li>
+    <li><a href="#atr">Kantah ATR/BPN</a>{% if bagian_anda == "atr" %} <span class="lencana sah">Anda</span>{% endif %}</li>
+    <li><a href="#kadis">Kepala Dinas</a>{% if bagian_anda == "kadis" %} <span class="lencana sah">Anda</span>{% endif %}</li>
+    <li><a href="#terbit">Izin terbit</a></li>
+    <li><a href="#status">Arti status</a></li>
+    <li><a href="#catatan">Perlu diketahui</a></li>
+  </ol>
+</nav>
+
+<div class="panduan-teks">
+<section class="kartu" id="ringkas"><h2>Alur singkat</h2>
+<p>Permohonan berpindah antar-instansi lewat <b>surat</b>: setiap surat ditandatangani pejabatnya, diunggah ke aplikasi, dan tercatat kapan <b>dibaca</b> penerimanya. Kepala Dinas DPMPTSP selalu yang memutuskan akhir.</p>
+<ol class="langkah panduan-alur">
+  <li><span class="bulat">1</span><b>Pemohon mengajukan</b><small>Isi formulir, unggah syarat, kirim</small></li>
+  <li><span class="bulat">2</span><b>DPMPTSP memeriksa kelengkapan</b><small>Lengkap: surat permohonan ke Dinas PUPR. Kurang: kembali ke pemohon</small></li>
+  <li><span class="bulat">3</span><b>Dinas PUPR: kesesuaian tata ruang (RTRW)</b><small>Sesuai: surat permohonan PTP ke Kantah ATR/BPN. Tidak sesuai: surat penolakan ke DPMPTSP</small></li>
+  <li><span class="bulat">4</span><b>Kantah ATR/BPN: Pertimbangan Teknis Pertanahan</b><small>Surat balasan PTP (setuju/tolak) ke Dinas PUPR</small></li>
+  <li><span class="bulat">5</span><b>Dinas PUPR membalas DPMPTSP</b><small>Surat balasan persetujuan atau penolakan</small></li>
+  <li><span class="bulat">6</span><b>Kepala Dinas validasi dan TTE</b><small>Izin terbit dengan nomor dan QR, atau ditolak dengan alasan</small></li>
+  <li><span class="bulat">7</span><b>Pemohon mengunduh izin</b><small>Surat Izin PKKPR ber-QR</small></li>
+</ol>
+<p class="redup">Dinas PUPR dan Kantah ATR/BPN masing-masing memeriksa ulang <b>setiap</b> dokumen pemohon. Dokumen yang tidak sesuai membuat permohonan kembali ke pemohon, lalu diperiksa DPMPTSP lagi dari awal.</p>
+</section>
+
+<section class="kartu{% if bagian_anda == 'pemohon' %} bagian-anda{% endif %}" id="pemohon"><h2>Pemohon</h2>
+{% if bagian_anda == "pemohon" and user.is_authenticated %}<p class="info">Ini bagian Anda. Mulai dari menu <strong>Ajukan izin</strong>, pantau di <strong>Permohonan saya</strong>.</p>{% endif %}
+<h3>Mendaftar</h3>
+<ol>
+  <li>Klik <b>Daftar</b>, isi nama, NIK, nomor HP, alamat, dan email.</li>
+  <li>Masukkan kode OTP yang dikirim ke email untuk mengaktifkan akun.</li>
+  <li>Tidak bisa daring? Datang ke loket DPMPTSP: petugas mendaftarkan dan mengajukan atas nama Anda (Layanan berbantuan).</li>
+</ol>
+<h3>Mengajukan permohonan</h3>
+<ol>
+  <li>Menu <b>Ajukan izin</b>, pilih <b>{{ jenis.nama|default:"KKPR Nonberusaha" }}</b>. Nomor registrasi dibuat otomatis, misalnya <span class="kode">SIK-20261209-ABCD1234</span>. Simpan nomor ini.</li>
+  <li>Isi formulir lalu klik <b>Simpan formulir</b>:
+    <ul>
+      <li>Lokasi: alamat, kecamatan, kelurahan/desa, luas tanah (m²), titik koordinat (lintang, bujur).</li>
+      <li>Rencana kegiatan, misalnya rumah tinggal atau gedung serbaguna desa.</li>
+      <li>Bila mewakili lembaga: <b>bertindak atas nama</b>, <b>selaku</b> (jabatan), serta nomor dan tanggal surat permohonan Anda.</li>
+      <li>Ketinggian bangunan minimal dan maksimal, dan ada tidaknya rencana teknis bangunan.</li>
+    </ul>
+  </li>
+  <li>Unggah syarat dalam PDF atau JPG, maksimal 5 MB per berkas. Klik nama berkas untuk melihat pratinjaunya.</li>
+  <li>Klik <b>Kirim permohonan</b>. Status menjadi <span class="lencana diajukan">Diajukan</span> dan email tanda terima dikirim.</li>
+</ol>
+{% if syarat %}
+<div class="gulir"><table class="tabel">
+<thead><tr><th>Syarat {{ jenis.nama }}</th><th>Keterangan</th><th>Untuk</th></tr></thead>
+<tbody>{% for s in syarat %}<tr><td>{{ s.nama }}{% if not s.wajib %} <span class="redup">(tidak wajib)</span>{% endif %}</td><td>{{ s.keterangan|default:"-" }}</td><td>{{ s.get_berlaku_untuk_display }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+<h3>Bila diminta perbaikan</h3>
+<p>Status <span class="lencana perlu_perbaikan">Perlu perbaikan</span> berarti DPMPTSP, Dinas PUPR, atau Kantah ATR/BPN menemukan kekurangan. Buka permohonan, baca catatan di kotak kuning, ganti berkas yang ditandai atau perbaiki formulir (misalnya menggeser lokasi), lalu klik <b>Kirim permohonan</b> lagi. Permohonan kembali diperiksa DPMPTSP dari awal.</p>
+</section>
+
+<section class="kartu{% if bagian_anda == 'petugas' %} bagian-anda{% endif %}" id="petugas"><h2>Petugas DPMPTSP</h2>
+{% if bagian_anda == "petugas" %}<p class="info">Ini bagian Anda. Permohonan yang menunggu ada di menu <strong>Antrean saya</strong>.</p>{% endif %}
+<ol>
+  <li>Buka <b>Antrean saya</b>, pilih permohonan berstatus <span class="lencana diajukan">Diajukan</span>.</li>
+  <li>Buka setiap dokumen, tandai <b>Sesuai</b> atau <b>Tidak sesuai</b>. Tidak sesuai wajib diberi catatan.</li>
+  <li>Bila ada kekurangan: tulis catatan, klik <b>Minta perbaikan</b> (kembali ke pemohon). Bila permohonan tidak dapat diproses sama sekali: <b>Tolak</b> dengan alasan.</li>
+  <li>Bila semua dokumen sesuai, di bagian <b>Surat permohonan ke Dinas PUPR</b>:
+    <ol>
+      <li>Isi nomor surat (contoh <span class="kode">500.16.7.4/339/PM/12/2026</span>), tanggal, dan perihal.</li>
+      <li>Klik <b>Unduh draf surat</b>. Aplikasi membuat surat kepada Ketua Forum Penataan Ruang cq. Kepala Dinas PUPR, lengkap dengan lampiran data permohonan.</li>
+      <li>Tandatangani surat (basah dan cap, atau aplikasi TTE), pindai atau simpan sebagai PDF.</li>
+      <li>Unggah surat bertanda tangan, klik <b>Kirim surat ke Dinas PUPR</b>. Status menjadi <span class="lencana penilaian_teknis">Verifikasi tata ruang</span>.</li>
+    </ol>
+  </li>
+</ol>
+<p>Kartu <b>Surat-menyurat</b> di halaman permohonan menunjukkan apakah surat sudah dibaca Dinas PUPR.</p>
+</section>
+
+<section class="kartu{% if bagian_anda == 'pupr' %} bagian-anda{% endif %}" id="pupr"><h2>Dinas PUPR</h2>
+{% if bagian_anda == "pupr" %}<p class="info">Ini bagian Anda. Permohonan yang menunggu ada di menu <strong>Antrean saya</strong>.</p>{% endif %}
+<h3>Verifikasi tata ruang</h3>
+<ol>
+  <li>Buka permohonan dari <b>Antrean saya</b>. Surat DPMPTSP otomatis tercatat <b>dibaca</b>.</li>
+  <li>Periksa ulang setiap dokumen pemohon: <b>Sesuai</b> atau <b>Tidak sesuai</b> (dengan catatan). Lencana PUPR muncul di samping lencana DPMPTSP.</li>
+  <li>Pilih hasil dan tulis hasil kajian:
+    <ul>
+      <li><b>Sesuai tata ruang (RTRW)</b>: hanya bisa bila semua dokumen sudah Anda tandai sesuai. Pilih Kantah ATR/BPN tujuan, isi <b>Data untuk Surat Izin</b> (jenis peruntukan wajib; KDB, KLB, KDH, GSB, persyaratan, peraturan zonasi, peta delineasi JPG bila ada), lalu unggah <b>surat permohonan PTP</b> ke Kantah ATR/BPN.</li>
+      <li><b>Perlu perbaikan / revisi lokasi</b>: kembali ke pemohon, tanpa surat.</li>
+      <li><b>Tidak sesuai tata ruang</b>: unggah <b>surat balasan penolakan</b> ke DPMPTSP. Kepala Dinas yang memutuskan.</li>
+    </ul>
+  </li>
+  <li>Klik <b>Simpan penilaian</b>.</li>
+</ol>
+<h3>Membalas DPMPTSP setelah PTP</h3>
+<p>Setelah Kantah ATR/BPN mengirim balasan PTP, permohonan kembali ke antrean Anda dengan status <span class="lencana tanggapan_pupr">Balasan PUPR ke DPMPTSP</span>. Baca balasan ATR/BPN di kartu Surat-menyurat, pilih <b>Persetujuan</b> atau <b>Penolakan</b>, unggah surat balasan, lalu klik <b>Kirim balasan ke DPMPTSP</b>.</p>
+</section>
+
+<section class="kartu{% if bagian_anda == 'atr' %} bagian-anda{% endif %}" id="atr"><h2>Kantah ATR/BPN</h2>
+{% if bagian_anda == "atr" %}<p class="info">Ini bagian Anda. Permohonan yang menunggu ada di menu <strong>Antrean saya</strong>.</p>{% endif %}
+<ol>
+  <li>Buka permohonan dari <b>Antrean saya</b>. Surat permohonan PTP dari Dinas PUPR tercatat <b>dibaca</b>.</li>
+  <li>Periksa ulang setiap dokumen pemohon, terutama bukti penguasaan tanah.</li>
+  <li>Bila dokumen bermasalah: tandai <b>Tidak sesuai</b> dengan catatan, pilih <b>Dokumen perlu perbaikan</b>, klik <b>Kirim balasan PTP</b>. Permohonan kembali ke pemohon tanpa surat.</li>
+  <li>Bila semua sesuai, pilih <b>PTP: dapat dipertimbangkan</b> atau <b>PTP: tidak dapat dipertimbangkan</b> dan tulis hasil kajian. Untuk hasil <b>dapat dipertimbangkan</b> isi nomor PTP, tanggal PTP, luas tanah yang disetujui, dan titik koordinat (satu titik per baris: <span class="kode">bujur, lintang</span>).</li>
+  <li>Unggah surat balasan, klik <b>Kirim balasan PTP</b>. Balasan masuk ke Dinas PUPR.</li>
+</ol>
+</section>
+
+<section class="kartu{% if bagian_anda == 'kadis' %} bagian-anda{% endif %}" id="kadis"><h2>Kepala Dinas DPMPTSP</h2>
+{% if bagian_anda == "kadis" %}<p class="info">Ini bagian Anda. Permohonan yang menunggu keputusan ada di menu <strong>Antrean saya</strong>.</p>{% endif %}
+<ol>
+  <li>Buka permohonan berstatus <span class="lencana disetujui">Validasi akhir</span> dari <b>Antrean saya</b>. Bila Dinas PUPR mengirim balasan <b>penolakan</b>, kotak peringatan di atas menyebutkannya.</li>
+  <li>Periksa hasil kajian PUPR dan ATR/BPN serta surat-suratnya, lalu klik <b>Pratinjau draf izin</b> (PDF bertanda DRAF).</li>
+  <li>Pilih keputusan (disetujui seluruhnya atau sebagian) dan isi nomor, tanggal, dan perihal pertimbangan Forum Penataan Ruang bila ada.</li>
+  <li>Centang pernyataan, klik <b>Validasi dan tandatangani</b>. Nomor izin dibuat otomatis dan dokumen memuat QR, nama, pangkat, dan NIP penandatangan.</li>
+  <li>Bila tidak dapat diterbitkan: tulis alasan, klik <b>Tolak permohonan</b>.</li>
+</ol>
+</section>
+
+<section class="kartu" id="terbit"><h2>Izin terbit</h2>
+<ul>
+  <li>Pemohon menerima email, status menjadi <span class="lencana terbit">Terbit</span>. Klik <b>Lihat dokumen izin</b> atau <b>Unduh izin</b>.</li>
+  <li>Surat Izin PKKPR terdiri dari halaman utama, Lampiran I (pertimbangan, peta delineasi, peraturan zonasi), dan Lampiran II (tabel koordinat yang disetujui).</li>
+  <li>QR di setiap dokumen membuka halaman verifikasi keaslian. Siapa pun bisa memindainya tanpa login.</li>
+  <li>Izin yang terbit dan permohonan yang ditolak otomatis tercatat di Database Perizinan Nonberusaha.</li>
+</ul>
+</section>
+
+<section class="kartu" id="status"><h2>Arti status</h2>
+<div class="gulir"><table class="tabel">
+<thead><tr><th>Status</th><th>Posisi permohonan</th><th>Menunggu</th></tr></thead>
+<tbody>
+<tr><td><span class="lencana draf">{{ status.DRAF.label }}</span></td><td>Belum dikirim</td><td>Pemohon</td></tr>
+<tr><td><span class="lencana diajukan">{{ status.DIAJUKAN.label }}</span></td><td>Pemeriksaan kelengkapan</td><td>Petugas DPMPTSP</td></tr>
+<tr><td><span class="lencana perlu_perbaikan">{{ status.PERLU_PERBAIKAN.label }}</span></td><td>Dikembalikan dengan catatan</td><td>Pemohon</td></tr>
+<tr><td><span class="lencana penilaian_teknis">{{ status.PENILAIAN_TEKNIS.label }}</span></td><td>Kajian RTRW</td><td>Dinas PUPR</td></tr>
+<tr><td><span class="lencana kajian_pertanahan">{{ status.KAJIAN_PERTANAHAN.label }}</span></td><td>Kajian PTP</td><td>Kantah ATR/BPN</td></tr>
+<tr><td><span class="lencana tanggapan_pupr">{{ status.TANGGAPAN_PUPR.label }}</span></td><td>Balasan PTP sudah di Dinas PUPR</td><td>Dinas PUPR</td></tr>
+<tr><td><span class="lencana disetujui">{{ status.DISETUJUI.label }}</span></td><td>Semua kajian selesai</td><td>Kepala Dinas</td></tr>
+<tr><td><span class="lencana ditolak">{{ status.DITOLAK.label }}</span></td><td>Selesai, tidak diterbitkan (alasan tertulis)</td><td>-</td></tr>
+<tr><td><span class="lencana terbit">{{ status.TERBIT.label }}</span></td><td>Selesai, izin dapat diunduh</td><td>-</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="kartu" id="catatan"><h2>Perlu diketahui</h2>
+<ul>
+  <li><b>Batas waktu layanan</b> {{ jenis.sla_hari|default:14 }} hari, dihitung sejak permohonan terakhir dikirim. Mengirim ulang setelah perbaikan memulai hitungan baru.</li>
+  <li><b>Email</b> dikirim ke pemohon pada setiap perubahan status. Instansi dan Kepala Dinas dikabari saat permohonan sampai di tahapnya.</li>
+  <li><b>Cek status tanpa login</b>: menu <a href="{% url 'perizinan:cek_status' %}">Cek status</a>, masukkan nomor registrasi. Nama petugas tidak ditampilkan.</li>
+  <li><b>Surat antar-instansi</b> hanya terlihat oleh DPMPTSP, instansi terkait, dan Kepala Dinas. Pemohon melihat status dan tahapan.</li>
+  <li>Semua keputusan dan pemeriksaan tercatat di riwayat dan tidak dapat diubah atau dihapus.</li>
+</ul>
+</section>
+</div>
+</div>
+{% endblock %}

@@ -2,7 +2,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.http import Http404
+from django.http import Http404, HttpResponse
+from django.utils import timezone
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -13,17 +14,27 @@ from perizinan import dasbor as dasbor_data
 from perizinan import permissions as izin
 from perizinan import services
 from perizinan.forms import (
+    TAHAP_AKHIR,
     CekStatusForm,
     FormulirForm,
     GantiDokumenIzinForm,
     PenilaianForm,
+    SuratForm,
+    SuratPuprForm,
     PermohonanBaruForm,
     TerbitForm,
     TeruskanForm,
     UnggahDokumenForm,
+    form_data_teknis,
+    isian_data,
+    periksa_wajib,
 )
 from perizinan.models import (
     Aksi,
+    CekDokumenInstansi,
+    HasilPenilaian,
+    JenisSurat,
+    Surat,
     IzinTerbit,
     JenisIzin,
     PenilaianTeknis,
@@ -36,14 +47,16 @@ S = StatusPermohonan
 
 HASIL_AKSI = {
     Aksi.KIRIM: ("sah", "Diajukan"),
-    Aksi.TERUSKAN: ("sah", "Lengkap, diteruskan ke Dinas PUPR"),
+    Aksi.TERUSKAN: ("sah", "Lengkap, surat permohonan dikirim ke Dinas PUPR"),
     Aksi.SETUJUI: ("sah", "Lengkap"),
     Aksi.MINTA_PERBAIKAN: ("coret", "Dikembalikan untuk perbaikan"),
     Aksi.TOLAK: ("coret", "Ditolak"),
-    Aksi.SESUAI_TATA_RUANG: ("sah", "Sesuai tata ruang, PTP diminta"),
-    Aksi.REVISI_LOKASI: ("coret", "Revisi rencana lokasi"),
-    Aksi.TOLAK_TATA_RUANG: ("coret", "Tidak sesuai tata ruang"),
-    Aksi.HASIL_PTP: ("sah", "Hasil PTP disampaikan ke DPMPTSP"),
+    Aksi.SESUAI_TATA_RUANG: ("sah", "Sesuai tata ruang, surat permohonan PTP dikirim"),
+    Aksi.REVISI_LOKASI: ("coret", "Dikembalikan untuk perbaikan / revisi lokasi"),
+    Aksi.TOLAK_TATA_RUANG: ("coret", "Tidak sesuai tata ruang, balasan penolakan ke DPMPTSP"),
+    Aksi.HASIL_PTP: ("sah", "Surat balasan PTP dikirim ke Dinas PUPR"),
+    Aksi.KEMBALIKAN_INSTANSI: ("coret", "Dokumen perlu perbaikan, dikembalikan ke pemohon"),
+    Aksi.BALASAN_PUPR: ("sah", "Surat balasan dikirim ke DPMPTSP"),
     Aksi.MEMENUHI: ("sah", "Memenuhi"),
     Aksi.TIDAK_MEMENUHI: ("coret", "Tidak memenuhi"),
     Aksi.TERBIT: ("sah", "Divalidasi dan ditandatangani (TTE)"),
@@ -89,8 +102,15 @@ def tahapan(permohonan, riwayat):
             ),
             langkah(
                 "Pertimbangan teknis pertanahan ATR/BPN",
-                keputusan(S.KAJIAN_PERTANAHAN, Aksi.HASIL_PTP),
+                keputusan(S.KAJIAN_PERTANAHAN, Aksi.HASIL_PTP, Aksi.KEMBALIKAN_INSTANSI),
                 permohonan.status == S.KAJIAN_PERTANAHAN,
+                menunggu=di_instansi,
+            ),
+            langkah(
+                "Balasan Dinas PUPR ke DPMPTSP",
+                keputusan(S.TANGGAPAN_PUPR, Aksi.BALASAN_PUPR)
+                or keputusan(S.PENILAIAN_TEKNIS, Aksi.TOLAK_TATA_RUANG),
+                permohonan.status == S.TANGGAPAN_PUPR,
                 menunggu=di_instansi,
             ),
         ]
@@ -242,8 +262,16 @@ def baru(request, pemohon_id=None):
 def detail(request, nomor):
     permohonan = _ambil(request, nomor)
     pengguna = request.user
+    if pengguna.pemeriksa:
+        services.tandai_dibaca(permohonan, pengguna)  # penerima surat membuka permohonan = sudah dibaca
     dokumen = {d.syarat_id: d for d in permohonan.dokumen.select_related("syarat")}
-    baris_syarat = [(s, dokumen.get(s.pk)) for s in permohonan.syarat_berlaku()]
+    cek_instansi = {}
+    for c in CekDokumenInstansi.objects.filter(dokumen__permohonan=permohonan).select_related("instansi"):
+        cek_instansi.setdefault(c.dokumen_id, []).append(c)
+    baris_syarat = [
+        (s, dokumen.get(s.pk), cek_instansi.get(dokumen[s.pk].pk, []) if s.pk in dokumen else [])
+        for s in permohonan.syarat_berlaku()
+    ]
     bisa_perbaiki = izin.bisa_perbaiki(pengguna, permohonan)
     bisa_verifikasi = izin.bisa_verifikasi(pengguna, permohonan)
     bisa_validasi = izin.bisa_validasi(pengguna, permohonan)
@@ -260,12 +288,26 @@ def detail(request, nomor):
         "bisa_nilai": izin.bisa_nilai(pengguna, permohonan),
         "bisa_ganti_izin": izin.bisa_ganti_dokumen_izin(pengguna, permohonan),
         "kekurangan": services.kekurangan(permohonan) if bisa_perbaiki else [],
-        "aksi": services.aksi_tersedia(permohonan) if bisa_verifikasi else [],
+        "aksi": [a for a in services.aksi_tersedia(permohonan) if a != Aksi.TERUSKAN]
+        if bisa_verifikasi else [],
+        "form_surat_pupr": SuratPuprForm(permohonan=permohonan)
+        if bisa_verifikasi and Aksi.TERUSKAN in services.aksi_tersedia(permohonan) else None,
+        "bisa_cek_instansi": izin.bisa_cek_dokumen_instansi(pengguna, permohonan),
+        "surat": list(permohonan.surat.select_related("dari_instansi", "ke_instansi", "dibaca_oleh"))
+        if izin.bisa_lihat_surat(pengguna, permohonan) else [],
+        "balasan_pupr": permohonan.surat.filter(jenis=JenisSurat.BALASAN_PUPR).last()
+        if bisa_validasi else None,
+        # Surat wajib tergantung hasil yang dipilih: dicek di server, bukan atribut required HTML.
+        "form_surat": SuratForm(perihal=PERIHAL_TAHAP.get(tahap_nilai, ""), use_required_attribute=False)
+        if tahap_nilai else None,
         "bisa_validasi": bisa_validasi,
         "tahap_nilai": tahap_nilai,
         "form_formulir": FormulirForm(instance=permohonan) if bisa_perbaiki else None,
         "form_teruskan": TeruskanForm(initial={"instansi": permohonan.jenis_izin.instansi_id}),
         "form_nilai": PenilaianForm(tahap=tahap_nilai, permohonan=permohonan) if tahap_nilai else None,
+        "form_data": form_data_teknis(tahap_nilai, permohonan) if tahap_nilai else None,
+        "form_data_akhir": form_data_teknis(TAHAP_AKHIR, permohonan) if bisa_validasi else None,
+        "data_teknis": getattr(permohonan, "data_teknis", None),
         "form_terbit": TerbitForm(),
         "form_ganti_izin": GantiDokumenIzinForm(),
         "izin_terbit": getattr(permohonan, "izin_terbit", None),
@@ -275,6 +317,24 @@ def detail(request, nomor):
     return render(request, "perizinan/detail.html", konteks)
 
 
+PERIHAL_TAHAP = {
+    "tata_ruang": "Permohonan Pertimbangan Teknis Pertanahan",
+    "pertanahan": "Pertimbangan Teknis Pertanahan",
+    "balasan": "Pertimbangan Pemanfaatan Ruang",
+}
+
+
+def _data_sah(form, form_data, tahap, positif):
+    """Form utama sah, dan data teknis (bila ada) sah; isian wajib hanya bila hasilnya positif."""
+    if not form.is_valid():
+        return False
+    if form_data is None:
+        return True
+    if not form_data.is_valid():
+        return False
+    return periksa_wajib(form_data, tahap) if positif(form) else True
+
+
 def _kembali(permohonan):
     return redirect("perizinan:detail", permohonan.nomor_registrasi)
 
@@ -282,6 +342,12 @@ def _kembali(permohonan):
 def _pesan_form(request, form):
     for galat in form.errors.values():
         messages.error(request, " ".join(galat))
+
+
+def _pesan_surat(request, form):
+    for nama, galat in form.errors.items():
+        label = form.fields[nama].label if nama in form.fields else "Surat"
+        messages.error(request, f"{label}: {' '.join(galat)}")
 
 
 @login_required
@@ -362,8 +428,10 @@ def aksi(request, nomor):
 def cek(request, nomor, dokumen_id):
     permohonan = _ambil(request, nomor)
     dokumen = get_object_or_404(permohonan.dokumen, pk=dokumen_id)
+    periksa = (services.cek_dokumen_instansi if izin.bisa_cek_dokumen_instansi(request.user, permohonan)
+               else services.cek_dokumen)
     try:
-        services.cek_dokumen(
+        periksa(
             dokumen,
             request.POST.get("status_cek", ""),
             request.user,
@@ -383,6 +451,17 @@ def nilai(request, nomor):
         messages.error(request, "Permohonan tidak sedang dalam kajian teknis.")
         return _kembali(permohonan)
     form = PenilaianForm(request.POST, request.FILES, tahap=tahap, permohonan=permohonan)
+    form_data = form_data_teknis(tahap, permohonan, request.POST, request.FILES)
+    if not _data_sah(form, form_data, tahap, lambda f: f.cleaned_data["hasil"] == HasilPenilaian.MEMENUHI):
+        _pesan_form(request, form_data if form.is_valid() else form)
+        return _kembali(permohonan)
+    surat = None
+    if services.jenis_surat_keluar(tahap, form.cleaned_data["hasil"]):
+        form_surat = SuratForm(request.POST, request.FILES)
+        if not form_surat.is_valid():
+            _pesan_surat(request, form_surat)
+            return _kembali(permohonan)
+        surat = form_surat.isian()
     if form.is_valid():
         try:
             services.nilai(
@@ -392,6 +471,8 @@ def nilai(request, nomor):
                 form.cleaned_data["rekomendasi"],
                 form.cleaned_data["berkas"],
                 instansi_lanjut=form.cleaned_data.get("instansi_lanjut"),
+                data_teknis=isian_data(form_data) if form_data else None,
+                surat=surat,
             )
             messages.success(request, "Hasil penilaian tersimpan.")
         except services.TransisiTidakValid as galat:
@@ -406,9 +487,16 @@ def nilai(request, nomor):
 def terbit(request, nomor):
     permohonan = _ambil(request, nomor)
     form = TerbitForm(request.POST, request.FILES)
+    form_data = form_data_teknis(TAHAP_AKHIR, permohonan, request.POST, request.FILES)
+    if not _data_sah(form, form_data, TAHAP_AKHIR, lambda f: True):
+        _pesan_form(request, form_data if form.is_valid() else form)
+        return _kembali(permohonan)
     if form.is_valid():
         try:
-            services.terbitkan(permohonan, request.user, form.cleaned_data["berkas_ttd"])
+            services.terbitkan(
+                permohonan, request.user, form.cleaned_data["berkas_ttd"],
+                data_akhir=isian_data(form_data) if form_data else None,
+            )
             messages.success(request, "Izin divalidasi, ditandatangani, dan terbit. Nomor izin dibuat otomatis.")
         except services.TransisiTidakValid as galat:
             messages.error(request, str(galat))
@@ -460,6 +548,89 @@ def unduh_rekomendasi(request, nomor, penilaian_id):
     penilaian = get_object_or_404(PenilaianTeknis, pk=penilaian_id, permohonan=permohonan)
     nama = nama_aman(f"rekomendasi-{permohonan.nomor_registrasi}", penilaian.berkas)
     return kirim_berkas(request.user, penilaian.berkas, nama, penilaian, tampil=_tampil(request))
+
+
+@login_required
+@require_POST
+def kirim_surat_pupr(request, nomor):
+    """Langkah 5: berkas lengkap, surat permohonan bertanda tangan dikirim ke Dinas PUPR."""
+    permohonan = _ambil(request, nomor)
+    form = SuratPuprForm(request.POST, request.FILES, permohonan=permohonan)
+    if not form.is_valid():
+        _pesan_surat(request, form)
+        return _kembali(permohonan)
+    try:
+        services.proses(permohonan, Aksi.TERUSKAN, request.user, request.POST.get("catatan", ""),
+                        instansi=form.cleaned_data["instansi"], surat=form.isian())
+        messages.success(request, "Surat permohonan terkirim ke Dinas PUPR.")
+    except services.TransisiTidakValid as galat:
+        messages.error(request, str(galat))
+    return _kembali(permohonan)
+
+
+@login_required
+def draf_surat_pupr(request, nomor):
+    """Draf surat DPMPTSP ke Dinas PUPR sesuai format, untuk ditandatangani lalu diunggah kembali."""
+    from datetime import date
+
+    from akun.models import Instansi
+    from perizinan.surat import draf_permohonan_pupr
+
+    permohonan = _ambil(request, nomor)
+    if not izin.bisa_verifikasi(request.user, permohonan):
+        raise Http404
+    instansi = Instansi.objects.filter(pk=request.GET.get("surat-instansi") or 0).first() \
+        or permohonan.jenis_izin.instansi
+    try:
+        tanggal = date.fromisoformat(request.GET.get("surat-tanggal", ""))
+    except ValueError:
+        tanggal = timezone.localdate()
+    nomor_surat = request.GET.get("surat-nomor", "").strip() or "500.16.7.4/      /PM/    /    "
+    perihal = request.GET.get("surat-perihal", "").strip() or "Permohonan Pemanfaatan Ruang"
+    respons = HttpResponse(draf_permohonan_pupr(permohonan, instansi, nomor_surat, tanggal, perihal),
+                           content_type="application/pdf")
+    respons["Content-Disposition"] = f'inline; filename="draf-surat-pupr-{permohonan.nomor_registrasi}.pdf"'
+    return respons
+
+
+@login_required
+def unduh_surat(request, nomor, surat_id):
+    permohonan = _ambil(request, nomor)
+    if not izin.bisa_lihat_surat(request.user, permohonan):
+        raise Http404
+    surat = get_object_or_404(Surat, pk=surat_id, permohonan=permohonan)
+    nama = nama_aman(f"surat-{surat.get_jenis_display()[:40]}-{permohonan.nomor_registrasi}", surat.berkas)
+    return kirim_berkas(request.user, surat.berkas, nama, surat, tampil=_tampil(request))
+
+
+@login_required
+def unduh_peta(request, nomor):
+    permohonan = _ambil(request, nomor)
+    data = getattr(permohonan, "data_teknis", None)
+    if data is None or not data.peta_delineasi:
+        raise Http404
+    nama = nama_aman(f"peta-{permohonan.nomor_registrasi}", data.peta_delineasi)
+    return kirim_berkas(request.user, data.peta_delineasi, nama, data, tampil=_tampil(request))
+
+
+@login_required
+def pratinjau_izin(request, nomor):
+    """Draf dokumen izin dari data saat ini, untuk diperiksa petugas/instansi/Kepala Dinas sebelum TTE.
+
+    Tidak disimpan dan tidak memakai nomor resmi; tanda tangan belum tercetak.
+    """
+    from perizinan.dokumen_izin import buat_pdf
+
+    permohonan = _ambil(request, nomor)
+    if not request.user.pemeriksa or hasattr(permohonan, "izin_terbit"):
+        raise Http404
+    draf = IzinTerbit(
+        permohonan=permohonan, nomor_izin="(dibuat saat ditandatangani)",
+        tanggal_terbit=timezone.localdate(),
+    )
+    respons = HttpResponse(buat_pdf(draf, draf=True), content_type="application/pdf")
+    respons["Content-Disposition"] = f'inline; filename="draf-{permohonan.nomor_registrasi}.pdf"'
+    return respons
 
 
 @login_required

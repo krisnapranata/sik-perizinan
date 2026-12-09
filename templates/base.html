@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block judul %}Layanan Perizinan{% endblock %} | PANDU LOTIM</title>
+<title>{% block judul %}Layanan Perizinan{% endblock %} | SIDE SMART</title>
 <script>try{var t=localStorage.getItem("sik-tema");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 {# Font tanpa ?v= karena URL preload harus sama persis dengan url() di sik.css. #}
 <link rel="preload" href="{% static 'fonts/geist.woff2' %}" as="font" type="font/woff2" crossorigin>
@@ -16,7 +16,7 @@
 {% if user.is_authenticated %}
 <div class="kerangka">
   <aside class="sisi" id="sisi" aria-label="Navigasi">
-    <a class="merek" href="{% url 'beranda' %}"><span class="merek-tanda" aria-hidden="true">PL</span><span><b>PANDU LOTIM</b><small>DPMPTSP Lombok Timur</small></span></a>
+    <a class="merek" href="{% url 'beranda' %}"><span class="merek-tanda" aria-hidden="true">SS</span><span><b>SIDE SMART</b><small>DPMPTSP Lombok Timur</small></span></a>
     {% if user.pemeriksa or user.peran == 'pemohon' %}
     <a class="navi" href="{% url 'perizinan:dasbor' %}" {% if u == 'dasbor' and request.resolver_match.app_name == 'perizinan' %}aria-current="page"{% endif %}>{% include "ikon/layout-dashboard.svg" %}Dashboard</a>{% endif %}
     {% if user.pemeriksa %}
@@ -44,8 +44,9 @@
     <a class="navi" href="{% url 'perizinan:katalog' %}" {% if u == 'katalog' or u == 'katalog_detail' %}aria-current="page"{% endif %}>{% include "ikon/clipboard-list.svg" %}Jenis izin dan syarat</a>
     <a class="navi" href="{% url 'investasi:daftar' %}" {% if request.resolver_match.app_name == 'investasi' %}aria-current="page"{% endif %}>{% include "ikon/map-pin.svg" %}Potensi investasi</a>
     <a class="navi" href="{% url 'perizinan:cek_status' %}" {% if u == 'cek_status' %}aria-current="page"{% endif %}>{% include "ikon/search.svg" %}Cek status</a>
+    <a class="navi" href="{% url 'panduan_izin' %}" {% if u == 'panduan_izin' %}aria-current="page"{% endif %}>{% include "ikon/book-open.svg" %}Panduan izin</a>
     <a class="navi" href="{% url 'akun:ganti_password' %}" {% if u == 'ganti_password' %}aria-current="page"{% endif %}>{% include "ikon/key-round.svg" %}Ganti password</a>
-    {% if user.is_superuser or user.peran == 'admin' %}<a class="navi" href="{% url 'panduan' %}" {% if u == 'panduan' %}aria-current="page"{% endif %}>{% include "ikon/book-open.svg" %}Panduan aplikasi</a>{% endif %}
+    {% if user.is_superuser or user.peran == 'admin' %}<a class="navi" href="{% url 'panduan' %}" {% if u == 'panduan' %}aria-current="page"{% endif %}>{% include "ikon/book-open.svg" %}Panduan fitur (admin)</a>{% endif %}
     {% if user.is_staff %}<a class="navi" href="{% url 'admin:akun_user_impor' %}">{% include "ikon/users.svg" %}Impor pengguna</a>
     <a class="navi" href="{% url 'admin:index' %}">{% include "ikon/settings.svg" %}Pengaturan sistem</a>{% endif %}
     <div class="sisi-bawah">
@@ -65,12 +66,13 @@
 {% else %}
 <div class="publik">
   <header class="publik-atas">
-    <a class="merek" href="{% url 'beranda' %}" style="padding:0"><span class="merek-tanda" aria-hidden="true">PL</span><span><b>PANDU LOTIM</b><small>DPMPTSP Lombok Timur</small></span></a>
+    <a class="merek" href="{% url 'beranda' %}" style="padding:0"><span class="merek-tanda" aria-hidden="true">SS</span><span><b>SIDE SMART</b><small>DPMPTSP Lombok Timur</small></span></a>
     <nav aria-label="Menu utama">
       <a href="{% url 'perizinan:katalog' %}">{% include "ikon/clipboard-list.svg" %}Layanan izin</a>
       <a href="{% url 'basisdata:statistik' %}">{% include "ikon/chart-column.svg" %}Data perizinan</a>
       <a href="{% url 'investasi:daftar' %}">{% include "ikon/map-pin.svg" %}Investasi</a>
       <a href="{% url 'perizinan:cek_status' %}">{% include "ikon/search.svg" %}Cek status</a>
+      <a href="{% url 'panduan_izin' %}">{% include "ikon/book-open.svg" %}Panduan</a>
       <a href="{% url 'akun:masuk' %}">{% include "ikon/log-in.svg" %}Masuk</a>
       <a class="tombol kecil" href="{% url 'akun:daftar' %}">{% include "ikon/user-plus.svg" %}Daftar</a>
       <button class="tombol-ikon" id="ganti-tema" aria-label="Ganti tema terang atau gelap"><span class="tema-gelap">{% include "ikon/moon.svg" %}</span><span class="tema-terang">{% include "ikon/sun.svg" %}</span></button>
@@ -88,7 +90,7 @@
 </div>
 {% else %}
   </main>
-  <footer class="kaki">PANDU LOTIM · Portal Administrasi dan Data Usaha, DPMPTSP Kabupaten Lombok Timur. Perizinan berusaha tetap diterbitkan melalui OSS-RBA.</footer>
+  <footer class="kaki">SIDE SMART · Sistem Informasi Data Elektronik Smart, DPMPTSP Kabupaten Lombok Timur. Perizinan berusaha tetap diterbitkan melalui OSS-RBA.</footer>
 </div>
 {% endif %}
 {% if user.is_authenticated %}
@@ -119,6 +121,13 @@
   if(b)b.addEventListener("click",function(){atur(!s.classList.contains("terbuka"))});
   if(ti)ti.addEventListener("click",function(){atur(false)});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")atur(false)});
+
+  /* Isian yang tidak dipakai untuk hasil tertentu (mis. surat keluar saat dikembalikan ke pemohon). */
+  document.querySelectorAll("fieldset[data-sembunyi-bila]").forEach(function(f){
+    var form=f.closest("form");
+    function atur(){var r=form.querySelector("input[name=hasil]:checked");f.hidden=!!r&&r.value===f.dataset.sembunyiBila}
+    form.addEventListener("change",atur);atur();
+  });
 
   /* Pratinjau berkas: PDF di penampil bawaan browser, JPG sebagai gambar. */
   var dlg=document.getElementById("pratinjau");

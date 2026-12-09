@@ -52,7 +52,7 @@ def daftar_oleh_loket(petugas, email, data_pemohon):
     catat(petugas, "akun.daftar_loket", pemohon)
     _kirim(
         pengguna,
-        "Akun PANDU LOTIM Anda telah dibuat",
+        "Akun SIDE SMART Anda telah dibuat",
         f"Yth. {pengguna.nama},\n\nPetugas DPMPTSP telah membuatkan akun untuk Anda.\n"
         f"Buat password melalui tautan berikut:\n{_tautan('akun:reset_konfirmasi', pengguna)}\n",
     )

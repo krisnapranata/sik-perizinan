@@ -244,8 +244,9 @@ class PerintahAkunDemo(DasarUji):
         self.assertTrue(User.objects.filter(email="pimpinan@sik.test", peran="pimpinan").exists())
         self.assertTrue(User.objects.filter(email="pupr@sik.test", instansi__singkatan="PUPR").exists())
         pemohon = User.objects.get(email="pemohon@sik.test").pemohon
-        self.assertEqual(pemohon.permohonan.count(), 1)
-        self.assertEqual(pemohon.permohonan.get().status, "diajukan")
+        from akun.skenario_demo import SKENARIO
+
+        self.assertEqual(pemohon.permohonan.count(), len(SKENARIO))  # dijalankan ulang: tidak ganda
 
 
 class InstansiWajib(DasarUji):

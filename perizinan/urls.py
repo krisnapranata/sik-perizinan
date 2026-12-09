@@ -25,6 +25,11 @@ urlpatterns = [
     path("antrean/", views.antrean, name="antrean"),
     path("berkas/<str:nomor>/dokumen/<int:dokumen_id>/", views.unduh_dokumen, name="unduh_dokumen"),
     path("berkas/<str:nomor>/izin/", views.unduh_izin, name="unduh_izin"),
+    path("berkas/<str:nomor>/peta/", views.unduh_peta, name="unduh_peta"),
+    path("berkas/<str:nomor>/surat/<int:surat_id>/", views.unduh_surat, name="unduh_surat"),
+    path("permohonan/<str:nomor>/surat-pupr/", views.kirim_surat_pupr, name="kirim_surat_pupr"),
+    path("permohonan/<str:nomor>/draf-surat-pupr/", views.draf_surat_pupr, name="draf_surat_pupr"),
+    path("permohonan/<str:nomor>/draf-izin/", views.pratinjau_izin, name="pratinjau_izin"),
     path(
         "berkas/<str:nomor>/rekomendasi/<int:penilaian_id>/",
         views.unduh_rekomendasi,

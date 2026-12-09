@@ -17,16 +17,14 @@ import sys
 from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
-from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from akun import demo
+from akun import demo, skenario_demo
 from akun.models import Instansi, Pemohon, Peran, User
 from basisdata.models import Kecamatan
 from investasi.models import PeluangInvestasi, Tingkat
-from perizinan import services
-from perizinan.forms import FormulirForm
+from perizinan import notifikasi
 from perizinan.models import JenisIzin
 
 PASSWORD_PENGEMBANGAN = "demo123"
@@ -62,22 +60,10 @@ INVESTASI_CONTOH = [
     },
 ]
 
-# PDF minimal yang valid, hanya untuk bukti contoh.
-PDF_CONTOH = (
-    b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n"
-    b"2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n"
-    b"3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 100]>>endobj\n"
-    b"trailer<</Root 1 0 R>>\n%%EOF\n"
-)
-
-
-def _pdf(nama):
-    return ContentFile(PDF_CONTOH, name=nama)
-
-
 class Command(BaseCommand):
     help = (
-        "Membuat akun demo semua peran, satu permohonan KKPR contoh, dan contoh potensi investasi. "
+        "Membuat akun demo semua peran, permohonan KKPR contoh di setiap status alur (dari draf sampai "
+        "terbit, lengkap dengan surat antar-instansi), dan contoh potensi investasi. "
         "Di production password wajib ditentukan sendiri."
     )
 
@@ -115,6 +101,10 @@ class Command(BaseCommand):
         with transaction.atomic():
             for email, nama, peran, unit in PETUGAS:
                 self._akun(email, nama, peran=peran, unit_kerja=unit)
+            # NIP dan pangkat rekaan agar blok tanda tangan dokumen izin terisi.
+            User.objects.filter(email="pimpinan@sik.test", nip="").update(
+                nip="19750101 200001 1 001", pangkat="Pembina Tk. I (IV/b)"
+            )
             jenis = JenisIzin.objects.get(kode="KKPR-NB")
             self._akun("pupr@sik.test", "Lalu Ahmad Fauzi", peran=Peran.INSTANSI,
                        instansi=jenis.instansi or Instansi.objects.first())
@@ -133,30 +123,19 @@ class Command(BaseCommand):
                     "alamat": "Jl. Contoh No. 1, Selong, Lombok Timur",
                 },
             )
-            if not pemohon.permohonan.exists():
-                p = services.buat_permohonan(pemohon, jenis, user)
-                form = FormulirForm(
-                    {
-                        "lokasi_alamat": "Dusun Contoh",
-                        "kecamatan": Kecamatan.objects.get(nama="Selong").pk,
-                        "kelurahan_nama": "Pancor",
-                        "luas_tanah": "250",
-                        "rencana_kegiatan": "Rumah tinggal",
-                    },
-                    instance=p,
-                )
-                form.is_valid()
-                services.simpan_formulir(p, form, user)
-                for syarat in p.syarat_berlaku():
-                    services.unggah_dokumen(p, syarat, _pdf(f"{syarat.nama}.pdf"), user)
-                services.kirim(p, user)
-                self.stdout.write(f"Permohonan contoh {p.nomor_registrasi} sudah diajukan.")
-
             for data in INVESTASI_CONTOH:
                 data = dict(data, kecamatan=Kecamatan.objects.get(nama=data["kecamatan"]))
                 _, baru = PeluangInvestasi.objects.get_or_create(nama=data["nama"], defaults=data)
                 if baru:
                     self.stdout.write(f"Contoh investasi dibuat: {data['nama']}")
+
+        if not pemohon.permohonan.exists():
+            # Email dimatikan: alamat @sik.test tidak nyata dan puluhan langkah tidak perlu dikabarkan.
+            with notifikasi.senyap(), transaction.atomic():
+                dibuat = skenario_demo.buat(pemohon, jenis)
+            self.stdout.write(f"{len(dibuat)} permohonan contoh dibuat (semua status alur):")
+            for p in dibuat:
+                self.stdout.write(f"  {p.nomor_registrasi}  {p.get_status_display():<32} {p.rencana_kegiatan}")
 
         if settings.DEBUG:
             self.stdout.write(self.style.SUCCESS(f"Akun demo siap. Password semua akun: {self.password}"))

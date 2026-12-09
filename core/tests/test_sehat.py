@@ -1,4 +1,7 @@
 from django.test import TestCase
+from django.urls import reverse
+
+from perizinan.tests.dasar import DasarUji
 
 
 class Sehat(TestCase):
@@ -50,5 +53,30 @@ class PanduanKhususAdmin(TestCase):
         self.client.force_login(self.admin)
         r = self.client.get("/panduan/")
         self.assertEqual(r.status_code, 200)
-        self.assertContains(r, "Panduan Fitur PANDU LOTIM")
+        self.assertContains(r, "Panduan Fitur SIDE SMART")
         self.assertContains(r, 'href="/panduan/"')
+
+
+class PanduanIzin(DasarUji):
+    """Menu Panduan izin: terbuka untuk publik dan semua peran, bagian peran sendiri disorot."""
+
+    def test_publik_dan_semua_peran_bisa_membuka(self):
+        url = reverse("panduan_izin")
+        r = self.client.get(url)
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Kantah ATR/BPN")
+        self.assertContains(r, "Kirim balasan ke DPMPTSP")
+        self.assertContains(r, 'href="%s"' % url)  # menu publik
+        for pengguna, bagian in ((self.pemohon.user, "pemohon"), (self.petugas, "petugas"),
+                                 (self.penilai, "pupr"), (self.penilai_atr, "atr"), (self.pimpinan, "kadis")):
+            self.client.force_login(pengguna)
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 200)
+            self.assertEqual(r.context["bagian_anda"], bagian, pengguna.email)
+            self.assertContains(r, f'class="kartu bagian-anda" id="{bagian}"')
+            self.assertContains(r, "Panduan izin</a>")  # menu sidebar
+
+    def test_syarat_diambil_dari_jenis_izin(self):
+        r = self.client.get(reverse("panduan_izin"))
+        for syarat in self.kkpr.syarat.filter(aktif=True):
+            self.assertContains(r, syarat.nama)

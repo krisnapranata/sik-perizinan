@@ -1,7 +1,7 @@
-# PANDU LOTIM — Portal Data Perizinan DPMPTSP Lombok Timur
+# SIDE SMART — Sistem Informasi Data Elektronik Smart, DPMPTSP Lombok Timur
 
-Portal satu pintu: database perizinan 2021–2025, pengajuan izin KKPR nonberusaha online,
-informasi investasi, serta data dan analisis. Sistem pengelolanya bernama SIDE SMART.
+Aplikasi satu pintu DPMPTSP Kabupaten Lombok Timur: database perizinan 2021–2025, pengajuan izin KKPR
+nonberusaha online, informasi investasi, serta data dan analisis.
 
 **Acuan pengembangan: `PRD_Portal_Data_Perizinan_PANDU_LOTIM.md`.** `PRD.md` adalah PRD lama
 (alur verifikasi Kasi → Kabid → Kadis) dan hanya disimpan sebagai riwayat; bila bertentangan,
@@ -24,7 +24,11 @@ Browser ──HTTPS 443──> Nginx Proxy Manager ──> sik_nginx :80 (host 8
 - [Cadangan](#cadangan)
 - [Catatan keamanan](#catatan-keamanan)
 - Panduan email pengirim (SMTP): [docs/PANDUAN_EMAIL.md](docs/PANDUAN_EMAIL.md)
+- Panduan izin untuk pengguna (pemohon, DPMPTSP, Dinas PUPR, Kantah ATR/BPN, Kepala Dinas): di aplikasi, menu
+  **Panduan izin** (`/panduan-izin/`), terbuka juga tanpa login
 - Panduan akun demo (daftar akun, alur per peran, reset): [docs/AKUN_DEMO.md](docs/AKUN_DEMO.md)
+- Format Surat Izin PKKPR (siapa mengisi apa, teks tetap, nomor, lambang): [docs/DOKUMEN_IZIN.md](docs/DOKUMEN_IZIN.md)
+- Surat antar-instansi, cek ulang dokumen, dan rencana TTE otomatis: [docs/SURAT_INSTANSI.md](docs/SURAT_INSTANSI.md)
 
 ## Struktur
 
@@ -114,8 +118,9 @@ Untuk mencoba semua peran tanpa membuat akun satu per satu:
 python manage.py buat_akun_demo
 ```
 
-Perintah ini membuat akun di bawah, satu permohonan KKPR Nonberusaha contoh yang sudah diajukan,
-dan tiga contoh potensi investasi bertanda "(contoh)" untuk mencoba peta.
+Perintah ini membuat akun di bawah, 16 permohonan KKPR Nonberusaha contoh yang mencakup semua status
+(dari draf sampai terbit, lengkap dengan surat antar-instansi; daftarnya di
+[docs/AKUN_DEMO.md](docs/AKUN_DEMO.md)), dan tiga contoh potensi investasi bertanda "(contoh)" untuk mencoba peta.
 Aman dijalankan ulang: akun yang sudah ada tidak dibuat ganda, tetapi passwordnya disetel ulang.
 Di komputer pengembang (`DJANGO_DEBUG=1`) password semua akun demo `demo123`. Untuk kembali ke keadaan
 awal setelah mencoba alur sampai izin terbit: `python manage.py buat_akun_demo --reset`. Penjelasan
@@ -137,18 +142,29 @@ Panduan lengkap per peran, cabang alur, dan pemecahan masalah: [docs/AKUN_DEMO.m
 Alurnya mengikuti [`alur-proses-perizinan.md`](alur-proses-perizinan.md). Buka
 `http://localhost:8000/akun/masuk/`. Untuk berganti akun, klik ikon keluar di pojok kiri bawah sidebar.
 
+Antar-instansi berjalan **bersurat** (semi otomatis): setiap surat ditandatangani di luar aplikasi lalu
+diunggah, dan penerima tercatat **sudah membaca** saat membuka permohonan. Detail:
+[docs/SURAT_INSTANSI.md](docs/SURAT_INSTANSI.md).
+
 1. **Petugas DPMPTSP** (`petugas@sik.test`): buka **Antrean saya**, pilih permohonan, tandai setiap
    dokumen **Sesuai** (atau **Tidak sesuai** dengan catatan, lalu **Minta perbaikan**: berkas kembali
-   ke pemohon). Bila lengkap: **Lengkap, teruskan ke Dinas PUPR**.
-2. **Dinas PUPR** (`pupr@sik.test`): verifikasi kesesuaian tata ruang (RTRW). **Sesuai**: surat
-   permohonan PTP diteruskan ke Kantah ATR/BPN (bisa melampirkan suratnya). **Perlu revisi rencana
-   lokasi**: kembali ke pemohon. **Tidak sesuai**: ditolak.
-3. **Kantah ATR/BPN** (`atrbpn@sik.test`): isi hasil Pertimbangan Teknis Pertanahan, klik
-   **Sampaikan hasil PTP**. Permohonan masuk antrean Kepala Dinas.
-4. **Kepala Dinas** (`pimpinan@sik.test`): periksa hasil kajian, centang pernyataan, klik
-   **Validasi dan tandatangani** (atau **Tolak permohonan** dengan alasan). Nomor izin dibuat
-   otomatis (format `FORMAT_NOMOR_IZIN` di `.env`); dokumen ber-QR mencantumkan nama dan NIP
-   penandatangan. Sertifikat BSrE belum terhubung: dokumen dari aplikasi TTE lain bisa diunggah.
+   ke pemohon). Bila lengkap: isi nomor surat, **Unduh draf surat** (format surat DPMPTSP ke Ketua Forum
+   Penataan Ruang cq. Kepala Dinas PUPR), tandatangani, unggah, lalu **Kirim surat ke Dinas PUPR**.
+2. **Dinas PUPR** (`pupr@sik.test`): periksa ulang **setiap dokumen** pemohon (Sesuai/Tidak sesuai),
+   lalu verifikasi tata ruang (RTRW). **Sesuai**: unggah surat permohonan PTP ke Kantah ATR/BPN.
+   **Perlu perbaikan / revisi lokasi**: kembali ke pemohon (tanpa surat). **Tidak sesuai**: unggah surat
+   balasan penolakan ke DPMPTSP, Kepala Dinas yang memutuskan. Bila sesuai, isi juga **Data untuk Surat
+   Izin** (jenis peruntukan wajib; KDB, KLB, KDH, persyaratan, peraturan zonasi, peta JPG bila ada).
+3. **Kantah ATR/BPN** (`atrbpn@sik.test`): periksa ulang setiap dokumen, isi hasil Pertimbangan Teknis
+   Pertanahan beserta nomor, tanggal, luas yang disetujui, dan titik koordinat, unggah surat balasan,
+   lalu **Kirim balasan PTP** (ke Dinas PUPR). Dokumen tidak sesuai: pilih perbaikan, kembali ke pemohon.
+3b. **Dinas PUPR** lagi: baca balasan ATR/BPN, unggah surat balasan persetujuan/penolakan, klik
+   **Kirim balasan ke DPMPTSP**. Permohonan masuk antrean Kepala Dinas.
+4. **Kepala Dinas** (`pimpinan@sik.test`): periksa hasil kajian dan **Pratinjau draf izin**, pilih
+   keputusan, isi nomor Forum Penataan Ruang bila ada, centang pernyataan, klik **Validasi dan
+   tandatangani** (atau **Tolak permohonan** dengan alasan). Nomor izin dibuat otomatis (format per
+   jenis izin, atau `FORMAT_NOMOR_IZIN` di `.env`); dokumen ber-QR mencantumkan nama, pangkat, dan NIP
+   penandatangan. Format Surat Izin PKKPR dijelaskan di [docs/DOKUMEN_IZIN.md](docs/DOKUMEN_IZIN.md). Sertifikat BSrE belum terhubung: dokumen dari aplikasi TTE lain bisa diunggah.
 5. **Pemohon**: izin tampil terbit dan Surat Izin Non-Berusaha bisa diunduh. QR di dokumen membuka
    halaman `/verifikasi/<kode>/` untuk cek keaslian. Izin yang terbit otomatis masuk Database NonOSS.
 
@@ -198,8 +214,11 @@ tiga pilihan:
 - Enam akun: `pemohon@sik.test`, `petugas@sik.test`, `pupr@sik.test` (Instansi Teknis, Dinas PUPR),
   `atrbpn@sik.test` (Instansi Teknis, Kantah ATR/BPN), `pimpinan@sik.test` (Kepala Dinas), dan
   `admin@sik.test` (Admin Sistem).
-- Satu permohonan KKPR Nonberusaha contoh milik `pemohon@sik.test`, lengkap dengan dokumen syarat,
-  berstatus *Diajukan* (siap diverifikasi petugas).
+- 16 permohonan KKPR Nonberusaha contoh milik `pemohon@sik.test` (`akun/skenario_demo.py`), satu atau
+  lebih untuk **setiap status**: draf, diajukan, perlu perbaikan (dari DPMPTSP, PUPR, ATR/BPN),
+  verifikasi tata ruang (termasuk yang lewat batas layanan), pertimbangan teknis pertanahan, balasan
+  PUPR, validasi akhir (setuju dan balasan penolakan), ditolak, dan terbit (Surat Izin PKKPR lengkap).
+  Dibuat lewat alur aplikasi dengan waktu dimundurkan; email tidak dikirim. Data rekaan.
 - Tiga contoh potensi investasi bertanda "(contoh)" (Sembalun, Labuhan Haji, Jerowaru) untuk mencoba peta.
 
 ### Password
@@ -216,10 +235,10 @@ Menjalankan ulang perintah tanpa opsi aman: akun tidak dibuat ganda, hanya passw
 
 Mengembalikan data demo ke keadaan awal, misalnya setelah latihan agar presentasi dimulai dari nol:
 
-1. Permohonan contoh dihapus beserta dokumen, riwayat verifikasi, penilaian teknis, izin terbit, catatan
-   Database NonOSS, dan berkasnya di penyimpanan.
+1. Permohonan contoh dihapus beserta dokumen, surat antar-instansi, data teknis, riwayat verifikasi,
+   penilaian teknis, izin terbit, catatan Database NonOSS, dan berkasnya di penyimpanan.
 2. Contoh investasi dihapus.
-3. Data demo dibuat ulang: permohonan contoh baru berstatus *Diajukan*, tiga contoh investasi, dan
+3. Data demo dibuat ulang: 16 permohonan contoh di semua status, tiga contoh investasi, dan
    akun demo diaktifkan kembali dengan password yang Anda ketik.
 
 ### Hapus (`--hapus`)
@@ -304,6 +323,10 @@ chmod 600 .env.production .env.db
 | `EMAIL_*` | sesuai [docs/PANDUAN_EMAIL.md](docs/PANDUAN_EMAIL.md) |
 | `IMPOR_PASSWORD_DEFAULT` | password awal pengguna hasil impor (wajib diganti saat pertama masuk) |
 | `GOOGLE_MAPS_API_KEY` | boleh kosong (lihat Pusat Informasi Investasi) |
+| `KOP_LAMBANG` | boleh kosong; bawaan `static/img/lambang-kabupaten.png` (lambang di kop Surat Izin) |
+| `KOP_ALAMAT`, `KOP_KONTAK` | boleh kosong; alamat dan telepon/email di kop surat dan Surat Izin |
+| `MODE_SURAT` | `semi` (bawaan: draf otomatis, surat bertanda tangan diunggah). `otomatis` baru aktif bila TTE terhubung |
+| `TTE_PENYEDIA` | kosongkan dulu; diisi saat integrasi TTE (mis. `bsre`) selesai |
 
 `.env.production` dan `.env.db` tidak pernah di-commit (sudah ada di `.gitignore`).
 
@@ -494,6 +517,7 @@ Lalu dari browser: buka `https://<domain>`, pastikan ikon gembok tampil, masuk s
 | Tautan di email/QR mengarah ke `localhost` | `SITUS_URL` belum diisi domain | Isi `SITUS_URL=https://<domain>`, lalu `docker compose up -d web` |
 | Semua pengguna kena **429** bersamaan | `X-Real-IP` tidak sampai ke `sik_nginx` | Jangan menimpa header `X-Real-IP` di tab Advanced NPM |
 | Tampilan lama setelah update | Cache Assets NPM menyala | Matikan Cache Assets di tab Details |
+| Terlempar ke halaman login setiap pindah menu | Aplikasi Django lain di host yang sama (port lain atau domain induk) memakai cookie bernama sama | SIDE SMART sudah memakai cookie sendiri (`sidesmart_sesi`, `sidesmart_csrf`); bila masih terjadi, hapus cookie situs di browser lalu login ulang |
 
 Log untuk melacak: `docker compose logs --tail=100 nginx web` (SIK) dan `docker logs --tail=100 proxy-npm-1` (NPM).
 

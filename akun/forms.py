@@ -76,7 +76,7 @@ class CariPemohonForm(forms.Form):
 class TambahPenggunaForm(BaseUserCreationForm):
     class Meta:
         model = User
-        fields = ["email", "nama", "nip", "unit_kerja", "peran", "instansi"]
+        fields = ["email", "nama", "nip", "pangkat", "unit_kerja", "peran", "instansi"]
 
 
 class ImporPenggunaForm(forms.Form):

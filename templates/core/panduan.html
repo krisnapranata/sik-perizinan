@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block judul %}Panduan aplikasi{% endblock %}
 {% block isi %}
-{# Hanya Admin Sistem (core.views.panduan). Naskah sama dengan dokumen "Panduan Fitur PANDU LOTIM". #}
-<div class="kepala"><div><h1>Panduan Fitur PANDU LOTIM</h1>
+{# Hanya Admin Sistem (core.views.panduan). Naskah sama dengan dokumen "Panduan Fitur SIDE SMART". #}
+<div class="kepala"><div><h1>Panduan Fitur SIDE SMART</h1>
 <p>Portal Administrasi dan Data Usaha DPMPTSP Kabupaten Lombok Timur. Halaman ini hanya terlihat oleh Admin Sistem.</p></div>
 <button type="button" class="tombol garis" onclick="window.print()">{% include "ikon/download.svg" %}Cetak / simpan PDF</button></div>
 
@@ -27,7 +27,7 @@
 
 <div class="panduan-teks">
 <section class="kartu" id="pengantar"><h2>Pengantar</h2>
-<p>PANDU LOTIM menyatukan tiga pekerjaan DPMPTSP Lombok Timur dalam satu portal: <b>layanan izin nonberusaha secara daring</b>, <b>database perizinan</b> (OSS-RBA dan NonOSS), dan <b>informasi investasi</b> untuk calon investor. Perizinan berusaha tetap diterbitkan lewat OSS-RBA; PANDU LOTIM mengolah datanya untuk analisis dan laporan.</p>
+<p>SIDE SMART (Sistem Informasi Data Elektronik Smart) menyatukan tiga pekerjaan DPMPTSP Lombok Timur dalam satu portal: <b>layanan izin nonberusaha secara daring</b>, <b>database perizinan</b> (OSS-RBA dan NonOSS), dan <b>informasi investasi</b> untuk calon investor. Perizinan berusaha tetap diterbitkan lewat OSS-RBA; SIDE SMART mengolah datanya untuk analisis dan laporan.</p>
 <p>Yang berubah bagi kantor:</p>
 <ul>
   <li>Pemohon mengajukan izin, mengunggah syarat, dan memantau status dari rumah. Kantor tidak lagi menerima berkas kertas untuk dicek satu per satu.</li>
@@ -84,20 +84,21 @@
 <p>Alur mengikuti <span class="kode">alur-proses-perizinan.md</span>. Setiap perpindahan tercatat di riwayat dan dikirim ke email pemohon; instansi dan Kepala Dinas yang dituju juga dikabari (IZ-07, IZ-08).</p>
 <ol class="langkah" style="grid-auto-flow:row;grid-template-columns:1fr;margin-bottom:16px">
 <li><span class="bulat">1</span><b>Pemohon mengajukan dan mengunggah berkas</b><small>Status Diajukan</small></li>
-<li><span class="bulat">2</span><b>DPMPTSP verifikasi kelengkapan administrasi</b><small>Tidak lengkap: dikembalikan ke pemohon (Perlu perbaikan) lalu dikirim ulang. Lengkap: diteruskan ke Dinas PUPR</small></li>
-<li><span class="bulat">3</span><b>Dinas PUPR verifikasi kesesuaian tata ruang (RTRW)</b><small>Status Verifikasi tata ruang. Tidak sesuai: ditolak, atau rencana lokasi direvisi pemohon. Sesuai: surat permohonan PTP ke Kantah ATR/BPN</small></li>
-<li><span class="bulat">4</span><b>Kantah ATR/BPN memproses Pertimbangan Teknis Pertanahan</b><small>Status Pertimbangan teknis pertanahan. Hasil kajian disampaikan ke DPMPTSP</small></li>
-<li><span class="bulat">5</span><b>Kepala Dinas DPMPTSP validasi akhir dan TTE</b><small>Status Validasi akhir. Ditandatangani: izin terbit dengan nomor otomatis. Bisa juga ditolak dengan alasan</small></li>
-<li><span class="bulat">6</span><b>Pemohon mengunduh Surat Izin Non-Berusaha</b><small>Status Terbit, dokumen ber-QR</small></li>
+<li><span class="bulat">2</span><b>DPMPTSP verifikasi kelengkapan administrasi</b><small>Tidak lengkap: dikembalikan ke pemohon (Perlu perbaikan) lalu dikirim ulang. Lengkap: surat permohonan (draf otomatis, ditandatangani, diunggah) dikirim ke Dinas PUPR</small></li>
+<li><span class="bulat">3</span><b>Dinas PUPR verifikasi kesesuaian tata ruang (RTRW)</b><small>Status Verifikasi tata ruang. Memeriksa ulang setiap dokumen. Perlu perbaikan: kembali ke pemohon. Tidak sesuai: surat balasan penolakan ke DPMPTSP. Sesuai: surat permohonan PTP ke Kantah ATR/BPN</small></li>
+<li><span class="bulat">4</span><b>Kantah ATR/BPN memproses Pertimbangan Teknis Pertanahan</b><small>Status Pertimbangan teknis pertanahan. Memeriksa ulang setiap dokumen, lalu surat balasan PTP ke Dinas PUPR</small></li>
+<li><span class="bulat">5</span><b>Dinas PUPR membalas DPMPTSP</b><small>Status Balasan PUPR ke DPMPTSP. Surat balasan persetujuan atau penolakan</small></li>
+<li><span class="bulat">6</span><b>Kepala Dinas DPMPTSP validasi akhir dan TTE</b><small>Status Validasi akhir. Ditandatangani: izin terbit dengan nomor otomatis. Bisa juga ditolak dengan alasan</small></li>
+<li><span class="bulat">7</span><b>Pemohon mengunduh Surat Izin Non-Berusaha</b><small>Status Terbit, dokumen ber-QR</small></li>
 </ol>
 <div class="gulir"><table class="tabel">
 <thead><tr><th>Langkah</th><th>Siapa</th><th>Yang dilakukan di sistem</th></tr></thead>
 <tbody>
 <tr><td>1. Mengajukan</td><td>Pemohon</td><td>Memilih jenis izin, mengisi formulir (lokasi, kecamatan, luas tanah, titik koordinat, rencana kegiatan), mengunggah syarat PDF/JPG maksimal 5 MB per berkas, lalu <b>Kirim</b>. Nomor registrasi dibuat otomatis (IZ-03)</td></tr>
-<tr><td>2. Verifikasi administrasi</td><td>Petugas DPMPTSP</td><td>Membuka permohonan dari <b>Antrean saya</b>, menandai setiap dokumen <b>Sesuai</b> atau <b>Tidak sesuai</b> dengan catatan, lalu memilih <b>Minta perbaikan</b>, <b>Lengkap, teruskan ke Dinas PUPR</b>, atau <b>Tolak</b>. Minta perbaikan dan Tolak wajib disertai alasan (IZ-04)</td></tr>
-<tr><td>3. Verifikasi tata ruang</td><td>Dinas PUPR</td><td>Memilih <b>Sesuai tata ruang</b> (memilih Kantah ATR/BPN tujuan dan boleh melampirkan surat permohonan PTP), <b>Perlu revisi rencana lokasi</b> (kembali ke pemohon), atau <b>Tidak sesuai tata ruang</b> (ditolak), dengan hasil kajian (IZ-05)</td></tr>
-<tr><td>4. Pertimbangan Teknis Pertanahan</td><td>Kantah ATR/BPN</td><td>Mengisi hasil PTP (dapat / tidak dapat dipertimbangkan) dan dokumennya, lalu <b>Sampaikan hasil PTP</b> ke DPMPTSP</td></tr>
-<tr><td>5. Validasi akhir dan TTE</td><td>Kepala Dinas</td><td>Memeriksa hasil verifikasi dan kajian, mencentang pernyataan, lalu <b>Validasi dan tandatangani</b>. Nomor izin dibuat otomatis; dokumen ber-QR memuat nama dan NIP penandatangan. Dokumen dari aplikasi TTE lain (mis. BSrE) bisa diunggah (IZ-06)</td></tr>
+<tr><td>2. Verifikasi administrasi</td><td>Petugas DPMPTSP</td><td>Membuka permohonan dari <b>Antrean saya</b>, menandai setiap dokumen <b>Sesuai</b> atau <b>Tidak sesuai</b> dengan catatan, lalu memilih <b>Minta perbaikan</b> atau <b>Tolak</b>, atau bila lengkap mengunduh draf surat, mengunggah surat bertanda tangan dan <b>Kirim surat ke Dinas PUPR</b>. Minta perbaikan dan Tolak wajib disertai alasan (IZ-04)</td></tr>
+<tr><td>3. Verifikasi tata ruang</td><td>Dinas PUPR</td><td>Membuka surat DPMPTSP (tercatat dibaca), memeriksa ulang setiap dokumen, lalu memilih <b>Sesuai tata ruang</b> (Kantah ATR/BPN tujuan + unggah surat permohonan PTP), <b>Perlu perbaikan / revisi lokasi</b> (kembali ke pemohon), atau <b>Tidak sesuai tata ruang</b> (unggah surat balasan penolakan ke DPMPTSP; Kepala Dinas memutuskan), dengan hasil kajian (IZ-05). Bila sesuai, mengisi <b>Data untuk Surat Izin</b>: jenis peruntukan (wajib), KDB, KLB, KDH, persyaratan, peraturan zonasi, dan peta delineasi (JPG)</td></tr>
+<tr><td>4. Pertimbangan Teknis Pertanahan</td><td>Kantah ATR/BPN</td><td>Mengisi hasil PTP (dapat / tidak dapat dipertimbangkan), nomor dan tanggal PTP, luas yang disetujui, titik koordinat, setelah memeriksa ulang setiap dokumen; mengunggah surat balasan lalu <b>Kirim balasan PTP</b> ke Dinas PUPR. Dinas PUPR kemudian mengunggah surat balasan persetujuan/penolakan dan <b>Kirim balasan ke DPMPTSP</b></td></tr>
+<tr><td>5. Validasi akhir dan TTE</td><td>Kepala Dinas</td><td>Memeriksa hasil verifikasi, kajian, dan <b>Pratinjau draf izin</b>; memilih keputusan (disetujui seluruhnya/sebagian) dan mengisi nomor Forum Penataan Ruang bila ada; mencentang pernyataan, lalu <b>Validasi dan tandatangani</b>. Teks tetap Surat Izin (dasar hukum, ketentuan lainnya, tembusan, format nomor) diatur di <b>Pengaturan sistem → Jenis izin</b>. Nomor izin dibuat otomatis; dokumen ber-QR memuat nama dan NIP penandatangan. Dokumen dari aplikasi TTE lain (mis. BSrE) bisa diunggah (IZ-06)</td></tr>
 <tr><td>6. Mengunduh izin</td><td>Pemohon</td><td>Mengunduh Surat Izin Non-Berusaha dari akunnya. QR di dokumen membuka halaman verifikasi keaslian. Izin yang terbit otomatis masuk Database NonOSS (IZ-09)</td></tr>
 </tbody></table></div>
 </section>
@@ -209,20 +210,20 @@
 
 <section class="kartu" id="demo"><h2>Skenario demo presentasi (sekitar 25 menit)</h2>
 <p>Urutan ini menunjukkan satu izin dari pengajuan sampai terbit, lalu sisi data dan investasi. Gunakan dua jendela browser: satu biasa, satu penyamaran (incognito), supaya bisa berganti akun cepat.</p>
-<p><b>Persiapan (sebelum hadirin datang):</b> jalankan <span class="kode">buat_akun_demo</span>. Di laptop: <span class="kode">python manage.py buat_akun_demo</span> (password <span class="kode">demo123</span>). Di server: <span class="kode">docker compose exec web python manage.py buat_akun_demo</span> (password ditentukan sendiri). Perintah ini menyiapkan akun demo, satu permohonan KKPR yang sudah diajukan, dan tiga contoh potensi investasi. Uji juga koneksi internet untuk peta.</p>
-<p><b>Sesudah latihan atau presentasi:</b> <span class="kode">buat_akun_demo --reset</span> mengembalikan data demo ke keadaan awal (permohonan contoh kembali berstatus Diajukan), dan <span class="kode">buat_akun_demo --hapus</span> membuang data demo serta menonaktifkan akun demo. Keduanya tidak menyentuh data asli, dan izin demo bernomor <span class="kode">DEMO-...</span> sehingga tidak memakai nomor izin resmi.</p>
+<p><b>Persiapan (sebelum hadirin datang):</b> jalankan <span class="kode">buat_akun_demo</span>. Di laptop: <span class="kode">python manage.py buat_akun_demo</span> (password <span class="kode">demo123</span>). Di server: <span class="kode">docker compose exec web python manage.py buat_akun_demo</span> (password ditentukan sendiri). Perintah ini menyiapkan akun demo, 16 permohonan KKPR contoh di semua status alur (dari draf sampai terbit, lengkap dengan surat antar-instansi), dan tiga contoh potensi investasi. Uji juga koneksi internet untuk peta.</p>
+<p><b>Sesudah latihan atau presentasi:</b> <span class="kode">buat_akun_demo --reset</span> mengembalikan data demo ke keadaan awal (16 permohonan contoh dibuat ulang), dan <span class="kode">buat_akun_demo --hapus</span> membuang data demo serta menonaktifkan akun demo. Keduanya tidak menyentuh data asli, dan izin demo bernomor <span class="kode">DEMO-...</span> sehingga tidak memakai nomor izin resmi.</p>
 <ol>
   <li><b>Halaman publik (3 menit).</b> Buka beranda, lalu <b>Layanan izin</b>: tunjukkan persyaratan dan alur KKPR. Buka <b>Data perizinan</b> untuk statistik publik.</li>
   <li><b>Pendaftaran (3 menit).</b> Klik <b>Daftar</b>, isi data rekaan dengan email yang bisa dibuka di depan hadirin, lalu masukkan kode OTP yang masuk.</li>
   <li><b>Pemohon (3 menit).</b> Masuk sebagai <span class="kode">pemohon@sik.test</span>. Tunjukkan dashboard, permohonan KKPR contoh, dan statusnya. Tunjukkan cara mengunggah syarat dan pratinjau PDF.</li>
-  <li><b>Petugas (5 menit).</b> Masuk sebagai <span class="kode">petugas@sik.test</span>. Buka <b>Antrean saya</b>, pilih permohonan, tandai tiap dokumen <b>Sesuai</b>, lalu <b>Lengkap, teruskan ke Dinas PUPR</b>. Tunjukkan juga <b>Layanan berbantuan</b> untuk pemohon yang datang ke loket.</li>
-  <li><b>Dinas PUPR (2 menit).</b> Masuk sebagai <span class="kode">pupr@sik.test</span>. Buka permohonan dari <b>Antrean saya</b>, pilih <b>Sesuai tata ruang</b>, tulis hasil kajian, lalu <b>Simpan penilaian</b>: permohonan diteruskan ke Kantah ATR/BPN.</li>
-  <li><b>Kantah ATR/BPN (2 menit).</b> Masuk sebagai <span class="kode">atrbpn@sik.test</span>. Isi hasil Pertimbangan Teknis Pertanahan, klik <b>Sampaikan hasil PTP</b>.</li>
+  <li><b>Petugas (5 menit).</b> Masuk sebagai <span class="kode">petugas@sik.test</span>. Buka <b>Antrean saya</b>, pilih permohonan, tandai tiap dokumen <b>Sesuai</b>, unduh draf surat, unggah surat lalu <b>Kirim surat ke Dinas PUPR</b>. Tunjukkan juga <b>Layanan berbantuan</b> untuk pemohon yang datang ke loket.</li>
+  <li><b>Dinas PUPR (2 menit).</b> Masuk sebagai <span class="kode">pupr@sik.test</span>. Buka permohonan dari <b>Antrean saya</b>, tunjukkan surat yang tercatat dibaca, tandai tiap dokumen <b>Sesuai</b>, pilih <b>Sesuai tata ruang</b>, tulis hasil kajian, unggah surat, lalu <b>Simpan penilaian</b>: permohonan diteruskan ke Kantah ATR/BPN.</li>
+  <li><b>Kantah ATR/BPN (2 menit).</b> Masuk sebagai <span class="kode">atrbpn@sik.test</span>. Tandai tiap dokumen, isi hasil Pertimbangan Teknis Pertanahan, unggah surat, klik <b>Kirim balasan PTP</b>. Kembali ke akun PUPR dan <b>Kirim balasan ke DPMPTSP</b>.</li>
   <li><b>Validasi dan TTE (3 menit).</b> Masuk sebagai <span class="kode">pimpinan@sik.test</span> (Kepala Dinas), buka permohonan dari <b>Antrean saya</b>, centang pernyataan, klik <b>Validasi dan tandatangani</b>. Unduh dokumen izin, lalu pindai QR-nya dengan HP untuk menunjukkan halaman verifikasi.</li>
   <li><b>Database dan laporan (3 menit).</b> Buka <b>Berusaha (OSS-RBA)</b>, terapkan filter kecamatan atau sektor, ekspor ke Excel. Masuk sebagai <span class="kode">pimpinan@sik.test</span> dan buka <b>Laporan layanan</b>.</li>
   <li><b>Investasi (3 menit).</b> Buka <b>Investasi</b>, saring per sektor, klik <b>Lihat di peta</b>, lalu <b>Profil lengkap</b> dan <b>Petunjuk arah</b>. Tutup dengan menunjukkan cara admin menambah konten di <b>Pengaturan sistem</b>.</li>
 </ol>
-<p>Cadangan bila internet putus: email OTP tidak masuk dan peta tidak tampil. Siapkan tangkapan layar kedua langkah itu sebelum presentasi. Kalau permohonan contoh sudah terbit saat latihan, jalankan <span class="kode">--reset</span> sebelum presentasi.</p>
+<p>Cadangan bila internet putus: email OTP tidak masuk dan peta tidak tampil. Siapkan tangkapan layar kedua langkah itu sebelum presentasi. Kalau permohonan contoh sudah dipakai saat latihan, jalankan <span class="kode">--reset</span> sebelum presentasi.</p>
 </section>
 
 <section class="kartu" id="status"><h2>Status pengembangan dan rencana berikutnya</h2>

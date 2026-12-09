@@ -54,16 +54,19 @@ def _hapus_catatan_tetap(qs):
 
 @transaction.atomic
 def hapus_data_demo():
-    """Hapus permohonan demo (dengan dokumen, riwayat, penilaian, izin, dan catatan Database NonOSS-nya)
+    """Hapus permohonan demo (dengan dokumen, surat, data teknis, riwayat, penilaian, izin, dan catatan
+    Database NonOSS-nya)
     serta contoh investasi. Mengembalikan jumlah yang dihapus."""
     from basisdata.models import IzinNonOSS
     from investasi.models import PeluangInvestasi
     from perizinan.models import (
+        DataTeknis,
         Dokumen,
         IzinTerbit,
         PenilaianTeknis,
         Permohonan,
         RiwayatVerifikasi,
+        Surat,
     )
 
     permohonan = list(Permohonan.objects.filter(pemohon__user__email=EMAIL_PEMOHON_DEMO))
@@ -74,6 +77,12 @@ def hapus_data_demo():
         for izin in IzinTerbit.objects.filter(permohonan=p):
             _hapus_berkas(izin.berkas, izin.berkas_ttd)
             izin.delete()
+        for surat in Surat.objects.filter(permohonan=p):
+            _hapus_berkas(surat.berkas)
+            surat.delete()
+        for data in DataTeknis.objects.filter(permohonan=p):
+            _hapus_berkas(data.peta_delineasi)
+            data.delete()
         _hapus_catatan_tetap(PenilaianTeknis.objects.filter(permohonan=p))
         _hapus_catatan_tetap(RiwayatVerifikasi.objects.filter(permohonan=p))
         for dokumen in Dokumen.objects.filter(permohonan=p):

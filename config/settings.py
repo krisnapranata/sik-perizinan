@@ -1,4 +1,4 @@
-"""Pengaturan SIK Perizinan DPMPTSP Lombok Timur. Semua nilai rahasia dari environment."""
+"""Pengaturan SIDE SMART (Sistem Informasi Data Elektronik Smart) DPMPTSP Lombok Timur. Semua nilai rahasia dari environment."""
 
 import os
 from pathlib import Path
@@ -134,6 +134,10 @@ X_ACCEL_PREFIX = "/_berkas/"
 
 # Django di belakang Nginx HTTPS
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+# Nama cookie sendiri: browser tidak memisahkan cookie per port, jadi aplikasi Django lain di host yang
+# sama (mis. localhost:8004 atau subdomain lain) dengan nama bawaan `sessionid` menimpa sesi login.
+SESSION_COOKIE_NAME = "sidesmart_sesi"
+CSRF_COOKIE_NAME = "sidesmart_csrf"
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 
@@ -152,7 +156,7 @@ EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_SSL = os.environ.get("EMAIL_USE_SSL", "0") == "1"
 EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "1") == "1" and not EMAIL_USE_SSL
 EMAIL_TIMEOUT = 10
-DEFAULT_FROM_EMAIL = os.environ.get("EMAIL_FROM", "SIK Perizinan <noreply@localhost>")
+DEFAULT_FROM_EMAIL = os.environ.get("EMAIL_FROM", "SIDE SMART <noreply@localhost>")
 EMAIL_BACKEND = (
     "django.core.mail.backends.smtp.EmailBackend"
     if EMAIL_HOST
@@ -180,6 +184,14 @@ KOP_DINAS = os.environ.get(
     "KOP_DINAS", "DINAS PENANAMAN MODAL DAN PELAYANAN TERPADU SATU PINTU"
 )
 KOP_ALAMAT = os.environ.get("KOP_ALAMAT", "Selong, Lombok Timur, Nusa Tenggara Barat")
+# Baris kontak di kop surat dinas (surat DPMPTSP ke Dinas PUPR). Kosong = tidak dicetak.
+KOP_KONTAK = os.environ.get("KOP_KONTAK", "")
+# Surat antar-instansi: "semi" = surat bertanda tangan diunggah pengirim (draf bisa dibuat sistem).
+# "otomatis" (rencana) = surat dibuat sistem dan ditandatangani lewat penyedia TTE (perizinan/tte.py).
+MODE_SURAT = os.environ.get("MODE_SURAT", "semi")
+TTE_PENYEDIA = os.environ.get("TTE_PENYEDIA", "")  # kosong = belum ada; rencana: "bsre"
+# Lambang daerah di kop dokumen izin (PNG/JPG). Bila berkasnya tidak ada, kop tanpa lambang.
+KOP_LAMBANG = os.environ.get("KOP_LAMBANG", str(BASE_DIR / "static" / "img" / "lambang-kabupaten.png"))
 
 # Nomor izin otomatis (PRD IZ-06). Penanda: {urut}, {kode}, {tahun}, {bulan}.
 FORMAT_NOMOR_IZIN = os.environ.get("FORMAT_NOMOR_IZIN", "{urut:04d}/{kode}/DPMPTSP/{tahun}")

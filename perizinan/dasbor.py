@@ -11,22 +11,23 @@ from perizinan.models import Aksi, RiwayatVerifikasi, StatusPermohonan
 from perizinan.permissions import permohonan_terlihat
 
 S = StatusPermohonan
-SEDANG_DIPROSES = [S.DIAJUKAN, S.PENILAIAN_TEKNIS, S.KAJIAN_PERTANAHAN, S.DISETUJUI]
+SEDANG_DIPROSES = [S.DIAJUKAN, S.PENILAIAN_TEKNIS, S.KAJIAN_PERTANAHAN, S.TANGGAPAN_PUPR, S.DISETUJUI]
 LANGKAH = {
     S.DRAF: 0,
     S.PERLU_PERBAIKAN: 0,
     S.DIAJUKAN: 1,
     S.PENILAIAN_TEKNIS: 2,
     S.KAJIAN_PERTANAHAN: 3,
-    S.DISETUJUI: 4,
-    S.TERBIT: 5,
-    S.DITOLAK: 4,
+    S.TANGGAPAN_PUPR: 4,
+    S.DISETUJUI: 5,
+    S.TERBIT: 6,
+    S.DITOLAK: 5,
 }
 
 
 def kemajuan(permohonan):
-    """Persentase posisi berkas pada alur 5 langkah, untuk bilah kemajuan."""
-    return LANGKAH.get(permohonan.status, 0) * 20
+    """Persentase posisi berkas pada alur 6 langkah, untuk bilah kemajuan."""
+    return round(LANGKAH.get(permohonan.status, 0) * 100 / 6)
 
 
 def _harian(riwayat_kirim, hari=14):

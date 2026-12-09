@@ -27,7 +27,9 @@ class AksesBerkas(DasarUji):
         from perizinan import services
         from perizinan.models import Aksi
 
-        services.proses(p, Aksi.TERUSKAN, self.petugas)
+        from perizinan.tests.dasar import surat
+
+        services.proses(p, Aksi.TERUSKAN, self.petugas, surat=surat())
         self.assertEqual(self.status_untuk(self.penilai, url), 200)
         self.assertEqual(self.status_untuk(self.penilai_lain, url), 404)
         self.assertEqual(self.status_untuk(self.penilai_atr, url), 404)
@@ -143,9 +145,26 @@ class AksesHalaman(DasarUji):
         p = self.di_pertanahan(pemohon=self.pemohon_lain)
         self.client.force_login(self.penilai_atr)
         r = self.client.get(reverse("perizinan:detail", args=[p.nomor_registrasi]))
-        self.assertContains(r, "Sampaikan hasil PTP")
+        self.assertContains(r, "Kirim balasan PTP")
+        self.cek_instansi(p, self.penilai_atr)
         self.client.post(reverse("perizinan:nilai", args=[p.nomor_registrasi]),
-                         {"hasil": "memenuhi", "rekomendasi": "PTP dapat dipertimbangkan."})
+                         {"hasil": "memenuhi", "rekomendasi": "PTP dapat dipertimbangkan.",
+                          "dt-nomor_ptp": "116/2026", "dt-tanggal_ptp": "2026-07-31",
+                          "dt-luas_disetujui": "161", "surat-nomor": "ATR/1",
+                          "surat-tanggal": "2026-12-09", "surat-berkas": berkas("balasan.pdf")})
+        p.refresh_from_db()
+        self.assertEqual(p.status, StatusPermohonan.TANGGAPAN_PUPR)
+        self.client.force_login(self.penilai)
+        r = self.client.get(reverse("perizinan:detail", args=[p.nomor_registrasi]))
+        self.assertContains(r, "Kirim balasan ke DPMPTSP")
+        self.client.post(reverse("perizinan:nilai", args=[p.nomor_registrasi]),
+                         {"hasil": "memenuhi", "rekomendasi": "Disetujui.", "surat-nomor": "PU/2",
+                          "surat-tanggal": "2026-12-09"})  # tanpa berkas surat: ditolak
+        p.refresh_from_db()
+        self.assertEqual(p.status, StatusPermohonan.TANGGAPAN_PUPR)
+        self.client.post(reverse("perizinan:nilai", args=[p.nomor_registrasi]),
+                         {"hasil": "memenuhi", "rekomendasi": "Disetujui.", "surat-nomor": "PU/2",
+                          "surat-tanggal": "2026-12-09", "surat-berkas": berkas("balasan.pdf")})
         p.refresh_from_db()
         self.assertEqual(p.status, StatusPermohonan.DISETUJUI)
         # Petugas tidak lagi menerbitkan; itu wewenang Kepala Dinas.
@@ -158,7 +177,8 @@ class AksesHalaman(DasarUji):
         self.client.post(reverse("perizinan:terbit", args=[p.nomor_registrasi]))  # tanpa centang
         p.refresh_from_db()
         self.assertEqual(p.status, StatusPermohonan.DISETUJUI)
-        self.client.post(reverse("perizinan:terbit", args=[p.nomor_registrasi]), {"setuju": "on"})
+        self.client.post(reverse("perizinan:terbit", args=[p.nomor_registrasi]),
+                         {"setuju": "on", "dt-keputusan": "seluruhnya"})
         p.refresh_from_db()
         self.assertEqual(p.status, StatusPermohonan.TERBIT)
         self.client.force_login(self.pemohon_lain.user)

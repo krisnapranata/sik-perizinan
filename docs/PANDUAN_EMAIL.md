@@ -1,6 +1,6 @@
 # Panduan menyiapkan email pengirim (SMTP)
 
-PANDU LOTIM mengirim email untuk:
+SIDE SMART mengirim email untuk:
 
 - **Kode OTP pendaftaran**: pemohon yang mendaftar mandiri baru bisa mengaktifkan akun setelah
   memasukkan kode 6 digit dari email.
@@ -48,7 +48,7 @@ Sandi aplikasi hanya tersedia bila Verifikasi 2 Langkah aktif.
 ### 2. Buat sandi aplikasi
 
 1. Buka <https://myaccount.google.com/apppasswords> (login ulang bila diminta).
-2. Di kolom **Nama aplikasi**, ketik `PANDU LOTIM`, lalu klik **Buat**.
+2. Di kolom **Nama aplikasi**, ketik `SIDE SMART`, lalu klik **Buat**.
 3. Google menampilkan sandi **16 huruf** dalam empat kelompok, misalnya `abcd efgh ijkl mnop`.
    **Salin sekarang**, karena sandi ini tidak bisa ditampilkan lagi. Kalau lupa, hapus lalu buat
    yang baru.
@@ -70,7 +70,7 @@ EMAIL_USE_TLS=1
 EMAIL_USE_SSL=0
 EMAIL_HOST_USER=pandulotim.dpmptsp@gmail.com
 EMAIL_HOST_PASSWORD=abcdefghijklmnop
-EMAIL_FROM=PANDU LOTIM DPMPTSP Lombok Timur <pandulotim.dpmptsp@gmail.com>
+EMAIL_FROM=SIDE SMART DPMPTSP Lombok Timur <pandulotim.dpmptsp@gmail.com>
 ```
 
 Gmail selalu memakai alamat `EMAIL_HOST_USER` sebagai pengirim. Nama tampilan di `EMAIL_FROM` tetap
@@ -99,7 +99,7 @@ EMAIL_USE_SSL=1
 EMAIL_USE_TLS=0
 EMAIL_HOST_USER=pandulotim@<domain-dinas>
 EMAIL_HOST_PASSWORD=<sandi kotak surat>
-EMAIL_FROM=PANDU LOTIM DPMPTSP Lombok Timur <pandulotim@<domain-dinas>>
+EMAIL_FROM=SIDE SMART DPMPTSP Lombok Timur <pandulotim@<domain-dinas>>
 ```
 
 Kalau penyedia memberi port 587, pakai `EMAIL_PORT=587`, `EMAIL_USE_TLS=1`, dan `EMAIL_USE_SSL=0`.

@@ -35,11 +35,11 @@ def kirim(pengguna):
         user=pengguna, kode_hash=_hash(kode), kedaluwarsa=timezone.now() + BERLAKU
     )
     isi = (
-        f"Yth. {pengguna.nama},\n\nKode verifikasi akun PANDU LOTIM Anda: {kode}\n\n"
+        f"Yth. {pengguna.nama},\n\nKode verifikasi akun SIDE SMART Anda: {kode}\n\n"
         f"Kode berlaku {int(BERLAKU.total_seconds() // 60)} menit. "
         "Jangan berikan kode ini kepada siapa pun, termasuk petugas.\n"
     )
-    kirim_setelah_commit("Kode verifikasi PANDU LOTIM", isi, [pengguna.email], "kode OTP")
+    kirim_setelah_commit("Kode verifikasi SIDE SMART", isi, [pengguna.email], "kode OTP")
 
 
 def periksa(pengguna, kode):

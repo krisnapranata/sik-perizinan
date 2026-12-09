@@ -24,6 +24,7 @@ def permohonan_terlihat(pengguna):
         return semua.filter(
             Q(instansi_penilai_id=pengguna.instansi_id)
             | Q(penilaian__instansi_id=pengguna.instansi_id)
+            | Q(surat__ke_instansi_id=pengguna.instansi_id)
         ).distinct()
     if pengguna.peran == Peran.PEMOHON:
         return semua.filter(pemohon__user=pengguna)
@@ -59,13 +60,24 @@ def bisa_cek_dokumen(pengguna, permohonan):
 
 
 def bisa_nilai(pengguna, permohonan):
-    """Hanya instansi yang sedang dituju: Dinas PUPR (tata ruang) lalu Kantah ATR/BPN (PTP)."""
+    """Hanya instansi yang sedang dituju: Dinas PUPR (tata ruang), Kantah ATR/BPN (PTP), lalu
+    Dinas PUPR lagi (balasan ke DPMPTSP)."""
     return (
         pengguna.peran == Peran.INSTANSI
         and pengguna.instansi_id is not None
-        and permohonan.status in (S.PENILAIAN_TEKNIS, S.KAJIAN_PERTANAHAN)
+        and permohonan.status in (S.PENILAIAN_TEKNIS, S.KAJIAN_PERTANAHAN, S.TANGGAPAN_PUPR)
         and permohonan.instansi_penilai_id == pengguna.instansi_id
     )
+
+
+def bisa_cek_dokumen_instansi(pengguna, permohonan):
+    """Dinas PUPR dan Kantah ATR/BPN memeriksa ulang dokumen pemohon pada tahap kajiannya."""
+    return bisa_nilai(pengguna, permohonan) and permohonan.status in (S.PENILAIAN_TEKNIS, S.KAJIAN_PERTANAHAN)
+
+
+def bisa_lihat_surat(pengguna, permohonan):
+    """Surat antar-instansi hanya untuk DPMPTSP, instansi teknis, dan Kepala Dinas (bukan pemohon)."""
+    return pengguna.pemeriksa and bisa_lihat(pengguna, permohonan)
 
 
 def bisa_lihat_laporan(pengguna):

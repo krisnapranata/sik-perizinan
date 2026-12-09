@@ -61,6 +61,10 @@ class User(AbstractUser):
     email = models.EmailField("email", unique=True)
     nama = models.CharField("nama", max_length=150)
     nip = models.CharField("NIP", max_length=30, blank=True)
+    pangkat = models.CharField(
+        "pangkat / golongan", max_length=60, blank=True,
+        help_text="Dicetak di bawah nama penandatangan izin, mis. Pembina Tk. I (IV/b).",
+    )
     unit_kerja = models.CharField("unit kerja", max_length=120, blank=True)
     peran = models.CharField("peran", max_length=12, choices=Peran, default=Peran.PEMOHON)
     instansi = models.ForeignKey(

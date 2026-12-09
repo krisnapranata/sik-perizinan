@@ -63,7 +63,20 @@ def _blok_ttd(izin, isi_gaya, gaya):
     ]
 
 
-def buat_pdf(izin):
+def buat_pdf(izin, draf=False):
+    """Dokumen izin sesuai format jenis izinnya. draf=True: pratinjau sebelum TTE (tanpa QR)."""
+    from perizinan import dokumen_pkkpr
+    from perizinan.models import FormatDokumen
+
+    if izin.permohonan.jenis_izin.format_dokumen == FormatDokumen.PKKPR:
+        if draf:
+            return dokumen_pkkpr.buat_pdf(izin, draf=True)
+        return dokumen_pkkpr.buat_pdf(izin, qr=_qr(url_verifikasi(izin), 28 * mm),
+                                      url_verifikasi=url_verifikasi(izin))
+    return _buat_pdf_umum(izin, draf)
+
+
+def _buat_pdf_umum(izin, draf=False):
     p = izin.permohonan
     pemohon = p.pemohon
     gaya = gaya_pdf()
@@ -93,6 +106,7 @@ def buat_pdf(izin):
     tanggal = date_format(izin.tanggal_terbit, "j F Y")
     ttd = Table(
         [[
+            [Paragraph("<b>DRAF</b> · belum ditandatangani", gaya["kecil"])] if draf else
             [_qr(url_verifikasi(izin)),
              Paragraph("Pindai untuk memeriksa keaslian dokumen", gaya["kecil"])],
             [Paragraph(f"Ditetapkan di Selong<br/>pada tanggal {escape(tanggal)}", isi_gaya),

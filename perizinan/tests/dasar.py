@@ -20,6 +20,13 @@ def berkas(nama="uji.pdf", isi=PDF):
     return SimpleUploadedFile(nama, isi, content_type="application/pdf")
 
 
+def surat(nomor="500.16.7.4/1/PM/12/2026", **kw):
+    """Isian surat keluar rekaan (mode semi otomatis: berkas bertanda tangan diunggah)."""
+    from datetime import date
+
+    return {"nomor": nomor, "tanggal": date(2026, 12, 9), "perihal": "", "berkas": berkas("surat.pdf"), **kw}
+
+
 def buat_pemohon(email, tipe="perorangan"):
     user = User.objects.create_user(email=email, password=SANDI, nama=email)
     return Pemohon.objects.create(
@@ -98,24 +105,39 @@ class DasarUji(TestCase):
         for d in p.dokumen.all():
             services.cek_dokumen(d, StatusCek.SESUAI, self.petugas)
 
+    def cek_instansi(self, p, penilai, status=StatusCek.SESUAI, catatan=""):
+        """Dinas PUPR / Kantah ATR/BPN memeriksa ulang semua dokumen pemohon."""
+        for d in p.dokumen.all():
+            services.cek_dokumen_instansi(d, status, penilai, catatan)
+
     def dinilai(self, **kw):
+        """Surat permohonan DPMPTSP sudah dikirim; menunggu verifikasi tata ruang Dinas PUPR."""
         p = self.terkirim(**kw)
         self.setujui_dokumen(p)
-        services.proses(p, Aksi.TERUSKAN, self.petugas)
+        services.proses(p, Aksi.TERUSKAN, self.petugas, surat=surat())
         p.refresh_from_db()
         return p
 
     def di_pertanahan(self, **kw):
-        """Dinas PUPR menyatakan sesuai tata ruang dan meminta PTP ke Kantah ATR/BPN."""
+        """Dinas PUPR menyatakan sesuai tata ruang dan mengirim surat permohonan PTP ke Kantah ATR/BPN."""
         p = self.dinilai(**kw)
-        services.nilai(p, self.penilai, HasilPenilaian.MEMENUHI, "Sesuai RTRW.")
+        self.cek_instansi(p, self.penilai)
+        services.nilai(p, self.penilai, HasilPenilaian.MEMENUHI, "Sesuai RTRW.", surat=surat("PU/1"))
         p.refresh_from_db()
         return p
 
-    def disetujui(self, **kw):
-        """Hasil PTP sudah disampaikan; menunggu validasi akhir Kepala Dinas."""
+    def di_tanggapan(self, hasil=HasilPenilaian.MEMENUHI, **kw):
+        """Kantah ATR/BPN mengirim surat balasan PTP ke Dinas PUPR."""
         p = self.di_pertanahan(**kw)
-        services.nilai(p, self.penilai_atr, HasilPenilaian.MEMENUHI, "PTP dapat dipertimbangkan.")
+        self.cek_instansi(p, self.penilai_atr)
+        services.nilai(p, self.penilai_atr, hasil, "PTP dapat dipertimbangkan.", surat=surat("ATR/1"))
+        p.refresh_from_db()
+        return p
+
+    def disetujui(self, hasil=HasilPenilaian.MEMENUHI, **kw):
+        """Dinas PUPR mengirim balasan ke DPMPTSP; menunggu validasi akhir Kepala Dinas."""
+        p = self.di_tanggapan(**kw)
+        services.nilai(p, self.penilai, hasil, "Balasan PUPR.", surat=surat("PU/2"))
         p.refresh_from_db()
         return p
 

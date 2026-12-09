@@ -21,7 +21,7 @@ def jatuh_tempo(sisa_hari=1):
     ambang = timezone.now() + timedelta(days=sisa_hari)
     hasil = []
     aktif = Permohonan.objects.filter(
-        status__in=[S.DIAJUKAN, S.PENILAIAN_TEKNIS, S.KAJIAN_PERTANAHAN, S.DISETUJUI],
+        status__in=[S.DIAJUKAN, S.PENILAIAN_TEKNIS, S.KAJIAN_PERTANAHAN, S.TANGGAPAN_PUPR, S.DISETUJUI],
         diajukan_pada__isnull=False,
     ).select_related("jenis_izin")
     for p in aktif:
@@ -42,7 +42,7 @@ class Command(BaseCommand):
         pimpinan = [p for p in daftar if p.status == S.DISETUJUI]
         per_instansi = {}
         for p in daftar:
-            if p.status in (S.PENILAIAN_TEKNIS, S.KAJIAN_PERTANAHAN) and p.instansi_penilai_id:
+            if p.status in (S.PENILAIAN_TEKNIS, S.KAJIAN_PERTANAHAN, S.TANGGAPAN_PUPR) and p.instansi_penilai_id:
                 per_instansi.setdefault(p.instansi_penilai_id, []).append(p)
 
         dikirim = 0

@@ -1,6 +1,8 @@
 """Notifikasi perubahan status (PRD IZ-08). Email; WhatsApp menyusul bila gateway tersedia."""
 
 import logging
+import threading
+from contextlib import contextmanager
 
 from django.conf import settings
 from django.core.mail import send_mail
@@ -23,6 +25,19 @@ def _tautan(permohonan):
     return settings.SITUS_URL + reverse("perizinan:detail", args=[permohonan.nomor_registrasi])
 
 
+_senyap = threading.local()
+
+
+@contextmanager
+def senyap():
+    """Tanpa email selama blok ini (dipakai pembuat data demo: alamat @sik.test tidak nyata)."""
+    _senyap.aktif = True
+    try:
+        yield
+    finally:
+        _senyap.aktif = False
+
+
 def _kirim_setelah_commit(subjek, isi, tujuan, keterangan):
     def _kirim():
         try:
@@ -30,7 +45,7 @@ def _kirim_setelah_commit(subjek, isi, tujuan, keterangan):
         except Exception:
             logger.exception("Email %s gagal.", keterangan)
 
-    if tujuan:
+    if tujuan and not getattr(_senyap, "aktif", False):
         transaction.on_commit(_kirim)
 
 
@@ -70,10 +85,13 @@ def kabari_instansi(permohonan):
 
     if permohonan.status == StatusPermohonan.KAJIAN_PERTANAHAN:
         tugas = "Pertimbangan Teknis Pertanahan (PTP)"
-        asal = "Dinas PUPR menyatakan lokasi sesuai tata ruang dan meminta PTP dari instansi Anda"
+        asal = "Dinas PUPR mengirim surat permohonan PTP ke instansi Anda"
+    elif permohonan.status == StatusPermohonan.TANGGAPAN_PUPR:
+        tugas = "balasan ke DPMPTSP"
+        asal = "Kantah ATR/BPN mengirim surat balasan PTP ke instansi Anda"
     else:
         tugas = "verifikasi kesesuaian tata ruang (RTRW)"
-        asal = "DPMPTSP meneruskan berkas dan permintaan kajian teknis ke instansi Anda"
+        asal = "DPMPTSP mengirim surat permohonan pemanfaatan ruang ke instansi Anda"
     _kirim_setelah_commit(
         f"Permohonan {permohonan.nomor_registrasi} menunggu {tugas}",
         f"Permohonan {permohonan.jenis_izin.nama} nomor {permohonan.nomor_registrasi}: {asal}.\n\n"

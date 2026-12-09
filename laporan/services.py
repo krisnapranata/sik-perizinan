@@ -10,8 +10,9 @@ from perizinan.models import Aksi, Permohonan, RiwayatVerifikasi, StatusPermohon
 
 AKSI_MAJU = {
     Aksi.TERUSKAN, Aksi.SETUJUI, Aksi.MEMENUHI, Aksi.SESUAI_TATA_RUANG, Aksi.HASIL_PTP,
+    Aksi.BALASAN_PUPR,
 }
-AKSI_KEMBALIKAN = {Aksi.MINTA_PERBAIKAN, Aksi.REVISI_LOKASI}
+AKSI_KEMBALIKAN = {Aksi.MINTA_PERBAIKAN, Aksi.REVISI_LOKASI, Aksi.KEMBALIKAN_INSTANSI}
 AKSI_TOLAK = {Aksi.TOLAK, Aksi.TIDAK_MEMENUHI, Aksi.TOLAK_TATA_RUANG}
 AKSI_PETUGAS = AKSI_MAJU | AKSI_KEMBALIKAN | AKSI_TOLAK | {Aksi.TERBIT}
 
@@ -102,6 +103,7 @@ def _lama_tahap(riwayat, label_status):
         StatusPermohonan.DIAJUKAN,
         StatusPermohonan.PENILAIAN_TEKNIS,
         StatusPermohonan.KAJIAN_PERTANAHAN,
+        StatusPermohonan.TANGGAPAN_PUPR,
         StatusPermohonan.DISETUJUI,
     ]
     return [

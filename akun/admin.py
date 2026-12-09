@@ -13,8 +13,8 @@ from akun.models import Instansi, User
 from core.admin import AdminSistemMixin, admin_sistem
 
 admin.site.unregister(Group)
-admin.site.site_header = "Admin PANDU LOTIM"
-admin.site.site_title = "Admin PANDU LOTIM"
+admin.site.site_header = "Admin SIDE SMART"
+admin.site.site_title = "Admin SIDE SMART"
 admin.site.index_title = "Pengelolaan sistem"
 
 
@@ -29,7 +29,7 @@ class PenggunaAdmin(AdminSistemMixin, UserAdmin):
     search_fields = ["nama", "email", "nip"]
     fieldsets = [
         (None, {"fields": ["email", "password"]}),
-        ("Data pegawai", {"fields": ["nama", "nip", "unit_kerja", "peran", "instansi"]}),
+        ("Data pegawai", {"fields": ["nama", "nip", "pangkat", "unit_kerja", "peran", "instansi"]}),
         ("Status", {"fields": ["is_active", "wajib_ganti_password", "last_login"]}),
     ]
     add_fieldsets = [
@@ -37,7 +37,7 @@ class PenggunaAdmin(AdminSistemMixin, UserAdmin):
             None,
             {
                 "fields": [
-                    "email", "nama", "nip", "unit_kerja", "peran", "instansi", "password1", "password2",
+                    "email", "nama", "nip", "pangkat", "unit_kerja", "peran", "instansi", "password1", "password2",
                 ]
             },
         )
