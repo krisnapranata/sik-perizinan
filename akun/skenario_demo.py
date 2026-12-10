@@ -40,6 +40,7 @@ from perizinan.models import (
 from perizinan.surat import draf_permohonan_pupr, surat_umum
 
 KETERANGAN = "Data contoh untuk demo aplikasi (rekaan)"
+TANDA = "CONTOH"  # tanda air di setiap surat demo: data demo boleh ada di server production
 KOP_PUPR = {"instansi": settings.KOP_INSTANSI, "dinas": "DINAS PEKERJAAN UMUM DAN PENATAAN RUANG",
             "alamat": [KETERANGAN]}
 KOP_ATR = {"instansi": "KEMENTERIAN AGRARIA DAN TATA RUANG/BADAN PERTANAHAN NASIONAL",
@@ -52,8 +53,9 @@ JABATAN_PUPR = ["Kepala Dinas Pekerjaan Umum", "dan Penataan Ruang", "Kabupaten 
 JABATAN_ATR = ["Kepala Kantor Pertanahan", "Kabupaten Lombok Timur"]
 ROMAWI = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
 
-# Hanya kelurahan yang sudah ada di data induk: penerbitan/penolakan mencatat ke Database NonOSS dan
-# membuat kelurahan baru bila namanya belum ada (data induk tidak ikut terhapus oleh --hapus).
+# Kelurahan NYATA dengan kecamatan yang benar: penerbitan/penolakan mencatat ke Database NonOSS dan
+# membuat kelurahan bila namanya belum ada di data induk server; baris itu tidak ikut --hapus, jadi
+# hanya nama desa sungguhan yang boleh dipakai di sini.
 LOKASI = {
     "Pancor": ("Selong", -8.6512, 116.5318),
     "Danger": ("Masbagik", -8.6064, 116.4621),
@@ -477,7 +479,10 @@ class _Skenario:
     def teruskan(self):
         tanggal, n = self._tanggal(), self.nomor.ambil("dpmptsp")
         nomor = f"500.16.7.4/{n}/PM/{tanggal.month:02d}/{tanggal.year}"
-        pdf = draf_permohonan_pupr(self.p, self.akun["pupr_instansi"], nomor, tanggal, draf=False)
+        # Ditandatangani akun Kepala Dinas DEMO (bukan pimpinan aktif pertama, yang di production
+        # adalah Kepala Dinas sungguhan) dan bertanda air CONTOH.
+        pdf = draf_permohonan_pupr(self.p, self.akun["pupr_instansi"], nomor, tanggal, draf=False,
+                                   penanda=self.akun["pimpinan"], tanda=TANDA)
         services.proses(self.p, Aksi.TERUSKAN, self.akun["petugas"], surat=self._surat(nomor, pdf))
 
     def baca(self, siapa):
@@ -509,6 +514,7 @@ class _Skenario:
              f"{self.d['alamat']}, {self.d['kelurahan']}, seluas {float(self.p.luas_tanah):g} m2.",
              "Demikian disampaikan, atas perhatian dan kerja samanya diucapkan terima kasih."],
             JABATAN_PUPR, KADIS_PUPR, ["Kepala DPMPTSP Kabupaten Lombok Timur"], lampiran="1 (satu) berkas",
+            draf=TANDA,
         )
         services.nilai(self.p, self.akun["pupr"], H.MEMENUHI, rek, data_teknis=data,
                        surat=self._surat(nomor, pdf, "Permohonan Pertimbangan Teknis Pertanahan"))
@@ -535,7 +541,7 @@ class _Skenario:
              f"bahwa Dinas PUPR {'MENYETUJUI' if setuju else 'TIDAK MENYETUJUI'} pemanfaatan ruang dimaksud.",
              f"Pertimbangan: {rek}",
              "Demikian disampaikan untuk dipergunakan sebagaimana mestinya."],
-            JABATAN_PUPR, KADIS_PUPR,
+            JABATAN_PUPR, KADIS_PUPR, draf=TANDA,
         )
         services.nilai(self.p, self.akun["pupr"], hasil, rek, surat=self._surat(nomor, pdf, perihal))
 
@@ -560,7 +566,7 @@ class _Skenario:
              f"Hasil: {rek}"
              + (f" Nomor PTP {data['nomor_ptp']}, luas yang dapat dipertimbangkan {luas:g} m2." if data else ""),
              "Demikian disampaikan untuk dipergunakan sebagaimana mestinya."],
-            JABATAN_ATR, KAKANTAH,
+            JABATAN_ATR, KAKANTAH, draf=TANDA,
         )
         services.nilai(self.p, self.akun["atr"], hasil, rek, data_teknis=data,
                        surat=self._surat(nomor, pdf, perihal))

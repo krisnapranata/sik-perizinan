@@ -138,10 +138,11 @@ def _lampiran(permohonan, nomor):
 
 
 def draf_permohonan_pupr(permohonan, instansi, nomor, tanggal, perihal="Permohonan Pemanfaatan Ruang",
-                         draf=True):
+                         draf=True, penanda=None, tanda=None):
     """Surat DPMPTSP kepada Ketua Forum Penataan Ruang cq. Kepala Dinas PUPR (PDF bytes).
 
-    draf=False: tanpa watermark (mode otomatis setelah TTE, dan data demo)."""
+    draf=False: tanpa tanda air DRAF (mode otomatis setelah TTE). penanda: penanda tangan (bawaan:
+    Kepala Dinas aktif pertama). tanda: tanda air lain, mis. "CONTOH" untuk data demo."""
     p = permohonan
     tujuan = f"Dinas {instansi.singkatan}" if instansi and instansi.singkatan else (instansi.nama if instansi else "Dinas PUPR")
     pemohon = escape(p.pemohon.nama)
@@ -188,17 +189,18 @@ def draf_permohonan_pupr(permohonan, instansi, nomor, tanggal, perihal="Permohon
     isi += [
         yth, Spacer(1, 6 * mm), badan, Spacer(1, 6 * mm),
         _blok_ttd(["Kepala Dinas Penanaman Modal dan", "Pelayanan Terpadu Satu Pintu", "Kabupaten Lombok Timur"],
-                  penandatangan_dpmptsp()),
+                  penanda or penandatangan_dpmptsp()),
         Spacer(1, 8 * mm),
         Paragraph("<b>Tembusan Yth.:</b>", G_KECIL),
         Paragraph("Bupati Lombok Timur di Selong (sebagai laporan).", G_KECIL),
     ]
     isi += _lampiran(p, nomor)
-    return _cetak(isi, f"{'Draf surat' if draf else 'Surat'} {nomor}", draf=draf)
+    return _cetak(isi, f"{'Draf surat' if draf else 'Surat'} {nomor}", draf="DRAF" if draf else tanda)
 
 
 def surat_umum(kop, nomor, tanggal, perihal, kepada, paragraf, jabatan, penanda, tembusan=(),
                lampiran="-", tempat="Selong", draf=False):
+    """draf: False, True (tanda air DRAF), atau teks tanda air lain (mis. "CONTOH")."""
     """Surat dinas sederhana untuk instansi lain (PUPR, ATR/BPN) selama format resminya belum ada.
 
     kop: argumen kop_dinas (dict); kepada: baris tujuan; paragraf: isi; jabatan: baris jabatan
@@ -212,20 +214,18 @@ def surat_umum(kop, nomor, tanggal, perihal, kepada, paragraf, jabatan, penanda,
     if tembusan:
         isi += [Spacer(1, 8 * mm), Paragraph("<b>Tembusan Yth.:</b>", G_KECIL)]
         isi += [Paragraph(f"{i}. {escape(t)}", G_KECIL) for i, t in enumerate(tembusan, 1)]
-    return _cetak(isi, f"Surat {nomor}", draf=draf)
+    return _cetak(isi, f"Surat {nomor}", draf="DRAF" if draf is True else draf)
 
 
-def _cetak(isi, judul, draf=False):
+def _cetak(isi, judul, draf=None):
+    """draf: teks tanda air ("DRAF", "CONTOH"); True = "DRAF"; kosong = tanpa tanda air."""
+    from perizinan.dokumen_izin import tanda_air
+
+    teks = "DRAF" if draf is True else draf
+
     def halaman(kanvas, dok):
-        if not draf:
-            return
-        kanvas.saveState()
-        kanvas.setFont("Helvetica-Bold", 80)
-        kanvas.setFillColor(colors.Color(0.85, 0.1, 0.1, alpha=0.10))
-        kanvas.translate(A4[0] / 2, A4[1] / 2)
-        kanvas.rotate(45)
-        kanvas.drawCentredString(0, 0, "DRAF")
-        kanvas.restoreState()
+        if teks:
+            tanda_air(kanvas, teks)
 
     keluaran = BytesIO()
     SimpleDocTemplate(keluaran, pagesize=A4, title=judul, leftMargin=20 * mm, rightMargin=20 * mm,

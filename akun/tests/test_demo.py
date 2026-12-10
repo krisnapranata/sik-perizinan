@@ -148,3 +148,33 @@ class DataDemo(DasarUji):
         call_command("buat_akun_demo", "--reset", stdout=StringIO())
         self.assertEqual(Permohonan.objects.filter(pemohon__user__email=demo.EMAIL_PEMOHON_DEMO).count(),
                          len(SKENARIO))
+
+
+class DokumenDemoTidakTerbacaAsli(DasarUji):
+    """Data demo boleh ada di production: dokumennya bertanda CONTOH dan QR-nya tidak menyatakan asli."""
+
+    def test_qr_izin_demo_bukan_asli_dan_tanda_tangan_akun_demo(self):
+        from django.urls import reverse
+
+        User.objects.create_user(email="kadis.asli@uji.test", password="x", nama="Kadis Sungguhan",
+                                 peran="pimpinan")  # Kepala Dinas sungguhan, dibuat lebih dulu
+        demo_cmd()
+        izin = Permohonan.objects.filter(pemohon__user__email=demo.EMAIL_PEMOHON_DEMO, status="terbit").first()
+        r = self.client.get(reverse("perizinan:verifikasi_izin", args=[izin.izin_terbit.kode_verifikasi]))
+        self.assertContains(r, "Dokumen contoh, bukan izin yang sah")
+        self.assertNotContains(r, "Asli")
+        self.assertEqual(izin.izin_terbit.ditandatangani_oleh.email, "pimpinan@sik.test")
+        asli = self.terbit()
+        r = self.client.get(reverse("perizinan:verifikasi_izin", args=[asli.izin_terbit.kode_verifikasi]))
+        self.assertContains(r, "Asli")
+        self.assertNotContains(r, "Dokumen contoh")
+
+    def test_surat_demo_ditandatangani_kepala_dinas_demo(self):
+        from unittest import mock
+
+        from perizinan import surat as modul_surat
+
+        demo_cmd()
+        with mock.patch.object(modul_surat, "penandatangan_dpmptsp", side_effect=AssertionError(
+                "surat demo tidak boleh memakai Kepala Dinas aktif pertama")):
+            call_command("buat_akun_demo", "--reset", password=SANDI, ya=True, stdout=StringIO())

@@ -287,7 +287,8 @@ def _kop():
     return isi
 
 
-def buat_pdf(izin, qr=None, url_verifikasi="", draf=False):
+def buat_pdf(izin, qr=None, url_verifikasi="", draf=False, contoh=False):
+    """contoh=True: izin dari data demo, setiap halaman bertanda air CONTOH."""
     isi = isi_dokumen(izin)
     pmh = isi["pemohon"]
     r = []
@@ -404,13 +405,11 @@ def buat_pdf(izin, qr=None, url_verifikasi="", draf=False):
         if url_verifikasi:
             teks = f"Keaslian dokumen dapat diperiksa di {url_verifikasi} · " + teks
         kanvas.drawCentredString(A4[0] / 2, 9 * mm, teks)
-        if draf:
-            kanvas.setFont("Helvetica-Bold", 90)
-            kanvas.setFillColor(colors.Color(0.85, 0.1, 0.1, alpha=0.12))
-            kanvas.translate(A4[0] / 2, A4[1] / 2)
-            kanvas.rotate(45)
-            kanvas.drawCentredString(0, 0, "DRAF")
         kanvas.restoreState()
+        if draf or contoh:
+            from perizinan.dokumen_izin import TANDA_CONTOH, tanda_air
+
+            tanda_air(kanvas, "DRAF" if draf else TANDA_CONTOH)
 
     keluaran = BytesIO()
     SimpleDocTemplate(

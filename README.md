@@ -259,14 +259,22 @@ untuk melewati konfirmasi (misalnya dari cron atau skrip). Di laptop tidak ada k
   terhapus, termasuk yang pernah diproses oleh akun petugas demo.
 - Izin dari permohonan demo bernomor `DEMO-<nomor registrasi>` dan **tidak** memakai urutan nomor izin
   resmi, sehingga tidak ada nomor izin resmi yang bolong setelah reset.
+- Setiap Surat Izin dan surat antar-instansi demo bertanda air **CONTOH**, dan QR-nya membuka halaman
+  "Dokumen contoh, bukan izin yang sah". Surat demo ditandatangani akun Kepala Dinas demo, tidak pernah
+  memakai nama Kepala Dinas sungguhan. Nama pejabat PUPR/ATR dan nomor surat di data demo adalah rekaan.
+- Data demo memakai kelurahan nyata (Pancor, Danger, Masbagik Selatan/Utara, Gereneng, Aikmel, Labuhan
+  Lombok). Bila belum ada di data induk server, kelurahan itu ditambahkan saat izin demo terbit/ditolak
+  dan tetap ada setelah `--hapus` (data induk yang benar, tidak perlu dihapus).
 - Akun yang Anda daftarkan sendiri saat demo (langkah *Pendaftaran* dengan email sungguhan), pemohon yang
   didaftarkan lewat loket, dan permohonannya **tidak** ikut terhapus. Nonaktifkan manual di
   **Pengaturan sistem → Pengguna**.
-- Selama ada, data demo ikut terhitung di statistik dan laporan bulanan. Jalankan `--reset` atau
-  `--hapus` setelah presentasi.
+- Selama ada, data demo ikut terhitung di dashboard, statistik publik **Data perizinan** (2 izin terbit dan
+  2 ditolak masuk Database Nonberusaha), dan laporan bulanan. Jalankan `--hapus` sebelum aplikasi dibuka
+  untuk umum.
 - Log audit kegiatan demo tetap tersimpan (log audit tidak bisa dihapus).
-- Email notifikasi permohonan contoh dikirim ke alamat `@sik.test` yang tidak ada dan memantul ke kotak
-  surat pengirim.
+- Saat data demo dibuat, email tidak dikirim. Bila akun demo memproses permohonan contoh secara manual
+  sesudahnya, email notifikasi dikirim ke alamat `@sik.test` yang tidak ada dan memantul ke kotak surat
+  pengirim.
 
 ## Deployment di server (pola SIMBAK / E-Office)
 
@@ -362,11 +370,16 @@ Isi email, nama, dan password; akun ini otomatis berperan Admin Sistem. Jangan m
 ### 5b. Data demo di server (opsional, untuk presentasi)
 
 ```bash
-docker compose exec web python manage.py buat_akun_demo
+docker compose exec web python manage.py migrate                 # setelah pembaruan aplikasi
+docker compose exec web python manage.py buat_akun_demo          # pertama kali
+docker compose exec web python manage.py buat_akun_demo --reset  # bila sudah ada data demo versi lama
 ```
 
-Ditanya password untuk semua akun demo (tidak tampil di layar; `demo123` ditolak). Reset dan hapus
-data demo: lihat bagian **[Data demo: buat, reset, hapus](#data-demo-buat-reset-hapus)**.
+Ditanya password untuk semua akun demo (tidak tampil di layar; `demo123` ditolak); `--reset` juga
+meminta Anda mengetik `HAPUS`. Hasilnya 6 akun demo dan 16 permohonan contoh di semua status, lengkap
+dengan surat antar-instansi dan 2 Surat Izin terbit (daftar di [docs/AKUN_DEMO.md](docs/AKUN_DEMO.md)).
+Prosesnya sekitar satu menit dan tidak mengirim email. Reset dan hapus data demo: lihat bagian
+**[Data demo: buat, reset, hapus](#data-demo-buat-reset-hapus)**.
 
 ### 6. Uji email
 

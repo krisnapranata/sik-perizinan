@@ -63,20 +63,39 @@ def _blok_ttd(izin, isi_gaya, gaya):
     ]
 
 
+TANDA_CONTOH = "CONTOH"
+
+
+def tanda_air(kanvas, teks):
+    """Tulisan miring transparan di tengah halaman (DRAF / CONTOH)."""
+    kanvas.saveState()
+    kanvas.setFont("Helvetica-Bold", 90 if len(teks) <= 4 else 76)
+    kanvas.setFillColor(colors.Color(0.85, 0.1, 0.1, alpha=0.12))
+    kanvas.translate(A4[0] / 2, A4[1] / 2)
+    kanvas.rotate(45)
+    kanvas.drawCentredString(0, 0, teks)
+    kanvas.restoreState()
+
+
 def buat_pdf(izin, draf=False):
-    """Dokumen izin sesuai format jenis izinnya. draf=True: pratinjau sebelum TTE (tanpa QR)."""
+    """Dokumen izin sesuai format jenis izinnya. draf=True: pratinjau sebelum TTE (tanpa QR).
+
+    Izin dari data demo selalu bertanda air CONTOH: data demo boleh ada di server production, dan
+    dokumennya tidak boleh bisa dipakai seolah izin yang sah."""
+    from akun import demo
     from perizinan import dokumen_pkkpr
     from perizinan.models import FormatDokumen
 
+    contoh = demo.adalah_permohonan_demo(izin.permohonan)
     if izin.permohonan.jenis_izin.format_dokumen == FormatDokumen.PKKPR:
         if draf:
-            return dokumen_pkkpr.buat_pdf(izin, draf=True)
+            return dokumen_pkkpr.buat_pdf(izin, draf=True, contoh=contoh)
         return dokumen_pkkpr.buat_pdf(izin, qr=_qr(url_verifikasi(izin), 28 * mm),
-                                      url_verifikasi=url_verifikasi(izin))
-    return _buat_pdf_umum(izin, draf)
+                                      url_verifikasi=url_verifikasi(izin), contoh=contoh)
+    return _buat_pdf_umum(izin, draf, contoh)
 
 
-def _buat_pdf_umum(izin, draf=False):
+def _buat_pdf_umum(izin, draf=False, contoh=False):
     p = izin.permohonan
     pemohon = p.pemohon
     gaya = gaya_pdf()
@@ -150,8 +169,14 @@ def _buat_pdf_umum(izin, draf=False):
         ),
     ]
     keluaran = BytesIO()
-    SimpleDocTemplate(
+    dokumen = SimpleDocTemplate(
         keluaran, pagesize=A4, title=f"{p.jenis_izin.nama} {izin.nomor_izin}",
         leftMargin=20 * mm, rightMargin=20 * mm, topMargin=15 * mm, bottomMargin=15 * mm,
-    ).build(isi)
+    )
+    if contoh:
+        def halaman(kanvas, _dok):
+            tanda_air(kanvas, TANDA_CONTOH)
+        dokumen.build(isi, onFirstPage=halaman, onLaterPages=halaman)
+    else:
+        dokumen.build(isi)
     return keluaran.getvalue()

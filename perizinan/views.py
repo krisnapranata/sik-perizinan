@@ -212,9 +212,13 @@ def verifikasi_izin(request, kode):
             k[0] + "*" * (len(k) - 2) + k[-1] if len(k) > 2 else k
             for k in izin_terbit.permohonan.pemohon.nama.split()
         )
-    return render(
-        request, "perizinan/verifikasi_izin.html", {"izin": izin_terbit, "nama_samar": nama}
-    )
+    from akun import demo
+
+    return render(request, "perizinan/verifikasi_izin.html", {
+        "izin": izin_terbit, "nama_samar": nama,
+        # Data demo boleh ada di production: dokumennya tidak boleh terbaca sebagai izin asli.
+        "contoh": bool(izin_terbit and demo.adalah_permohonan_demo(izin_terbit.permohonan)),
+    })
 
 
 @login_required

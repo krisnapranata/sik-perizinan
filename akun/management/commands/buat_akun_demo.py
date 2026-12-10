@@ -129,7 +129,13 @@ class Command(BaseCommand):
                 if baru:
                     self.stdout.write(f"Contoh investasi dibuat: {data['nama']}")
 
-        if not pemohon.permohonan.exists():
+        jumlah_lama = pemohon.permohonan.count()
+        if 0 < jumlah_lama < len(skenario_demo.SKENARIO):
+            self.stdout.write(self.style.WARNING(
+                f"Pemohon demo sudah punya {jumlah_lama} permohonan (data demo versi lama). Jalankan "
+                "dengan --reset untuk membuat 16 permohonan contoh di semua status."
+            ))
+        if not jumlah_lama:
             # Email dimatikan: alamat @sik.test tidak nyata dan puluhan langkah tidak perlu dikabarkan.
             with notifikasi.senyap(), transaction.atomic():
                 dibuat = skenario_demo.buat(pemohon, jenis)
